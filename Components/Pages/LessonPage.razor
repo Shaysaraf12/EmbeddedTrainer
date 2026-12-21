@@ -1,0 +1,21 @@
+@page "/lesson/{Id}"
+@inject LessonStore Store
+@inject NavigationManager Navigation
+
+@if (_lesson is not null)
+{
+    @* The key gives every lesson its own editor and board. *@
+    <LessonView @key="_lesson.Id" Current="_lesson" />
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private Lesson? _lesson;
+
+    protected override void OnParametersSet()
+    {
+        _lesson = Store.Lessons.FirstOrDefault(l => l.Id == Id);
+        if (_lesson is null) Navigation.NavigateTo("/");
+    }
+}

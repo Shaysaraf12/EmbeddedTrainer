@@ -1,0 +1,18 @@
+{
+  "title": "פעולות על ביטים",
+  "short": "ביטים",
+  "register": "reg",
+  "tests": {
+    "test_set_bit_turns_bit_on": "set_bit מדליקה את הביט המבוקש",
+    "test_set_bit_keeps_other_bits": "set_bit לא משנה ביטים אחרים",
+    "test_clear_bit_turns_bit_off": "clear_bit מכבה רק את הביט המבוקש",
+    "test_clear_bit_already_off": "clear_bit לא מדליקה ביט שכבר כבוי",
+    "test_toggle_bit_flips_twice": "toggle_bit הופכת את הביט בכל קריאה",
+    "test_read_bit_returns_zero_or_one": "read_bit מחזירה 0 או 1 בלבד"
+  },
+  "hints": [
+    "בכל הפונקציות מתחילים מאותו דבר: מספר שבו רק ביט `n` דולק. איך יוצרים אותו בעזרת הזזה שמאלה?",
+    "המסכה היא `1 << n`. עכשיו מתאימים פעולה לכל פונקציה: OR מדליק, AND עם מסכה הפוכה מכבה, XOR הופך. בקריאה כדאי להזיז את הרגיסטר ימינה, כדי שהביט יגיע למקום 0.",
+    "`set_bit` היא `*reg |= (1 << n);`. ב-`clear_bit` משתמשים ב-`&=` ובמסכה הפוכה `~(1 << n)`. ב-`toggle_bit` משתמשים ב-`^=`. ב-`read_bit` מזיזים ימינה ואז עושים `& 1`."
+  ]
+}

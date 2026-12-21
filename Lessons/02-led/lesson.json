@@ -1,0 +1,18 @@
+{
+  "title": "לד ורגיסטר",
+  "short": "לד ורגיסטר",
+  "register": "GPIOA->ODR",
+  "tests": {
+    "test_init_sets_output_mode": "led_init מגדירה את פין 5 כיציאה",
+    "test_init_clears_old_mode": "led_init עובדת גם אם היה לפין מצב אחר",
+    "test_init_keeps_other_pins": "led_init לא משנה פינים אחרים",
+    "test_led_on_sets_only_pin_5": "led_on מדליקה רק את פין 5",
+    "test_led_off_clears_only_pin_5": "led_off מכבה רק את פין 5",
+    "test_led_toggle_flips_twice": "led_toggle הופכת את הלד בכל קריאה"
+  },
+  "hints": [
+    "`led_on`, `led_off` ו-`led_toggle` הן בדיוק הפעולות ממשימה 1, רק על `GPIOA->ODR` במקום על `*reg`. התחילו מהן. ב-`led_init` חשבו: באילו שני ביטים של MODER נמצא פין 5?",
+    "המצב של פין 5 נמצא בביטים 10 ו-11, כלומר `LED_PIN * 2` והביט שאחריו. ב-`led_init` יש שני צעדים: קודם מאפסים את שני הביטים, ואז כותבים בהם 01. מסכה של שני ביטים צמודים היא המספר 3 (בבינארי 11) אחרי הזזה.",
+    "האיפוס הוא `GPIOA->MODER &= ~(3u << (LED_PIN * 2));`. אחריו מדליקים רק את הביט הנמוך מבין השניים, בעזרת `|=` ועם `1u` במקום `3u`."
+  ]
+}

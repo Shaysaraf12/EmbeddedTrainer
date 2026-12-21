@@ -1,0 +1,57 @@
+@* A virtual board: one 8-bit register wired to eight LEDs. *@
+<section class="board" aria-label="לוח וירטואלי">
+    <svg viewBox="0 0 640 168" direction="ltr" aria-hidden="true">
+        @for (var bit = 7; bit >= 0; bit--)
+        {
+            var x = 54 + (7 - bit) * 76;
+            var pin = 236 + (7 - bit) * 24;
+            var on = (Lit >> bit & 1) == 1 ? "on" : "";
+            <path class="trace @on" d="@($"M{pin} 112 V{TraceY(bit)} H{x} V58")" />
+            <circle class="via" cx="@x" cy="62" r="4" />
+            <rect class="pin" x="@(pin - 4)" y="104" width="8" height="14" />
+            <circle class="glow @on" cx="@x" cy="34" r="27" />
+            <rect class="led-base" x="@(x - 17)" y="17" width="34" height="34" rx="5" />
+            <circle class="led @on" cx="@x" cy="34" r="12" />
+        }
+        <rect class="chip" x="214" y="116" width="212" height="46" rx="4" />
+        <circle class="chip-dot" cx="227" cy="150" r="4" />
+        <g class="chip-text"><text x="320" y="145" text-anchor="middle">MCU</text></g>
+    </svg>
+
+    @if (!LedsOnly)
+    {
+    <div class="register" dir="ltr">
+        @for (var i = 7; i >= 0; i--)
+        {
+            var bit = i;
+            <button type="button" class="bit @(IsOn(bit) ? "on" : "")" aria-pressed="@(IsOn(bit) ? "true" : "false")"
+                    aria-label="@($"ביט {bit}")" @onclick="() => OnToggle.InvokeAsync(bit)">
+                <b>@(IsOn(bit) ? 1 : 0)</b><small>@bit</small>
+            </button>
+        }
+    </div>
+    <p class="value" dir="ltr">@Name = 0x@(Value.ToString("X2")) = @Value</p>
+    @if (Note is not null)
+    {
+        <p class="value" dir="ltr">@Note</p>
+    }
+    }
+</section>
+
+@code {
+    [Parameter] public byte Value { get; set; }
+
+    /// <summary>LEDs that are lit. A bit can be 1 while its LED is dark, if the pin is not an output.</summary>
+    [Parameter] public byte Lit { get; set; }
+
+    /// <summary>Show the picture without the register below it.</summary>
+    [Parameter] public bool LedsOnly { get; set; }
+    [Parameter] public string Name { get; set; } = "reg";
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public EventCallback<int> OnToggle { get; set; }
+
+    private bool IsOn(int bit) => (Value >> bit & 1) == 1;
+
+    // Outer traces run lowest on each side, so the wires never cross.
+    private static int TraceY(int bit) => 74 + (bit > 3 ? bit - 4 : 3 - bit) * 8;
+}

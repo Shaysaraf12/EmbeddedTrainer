@@ -1,0 +1,41 @@
+@inject IJSRuntime Js
+
+<button type="button" class="picker-button" popovertarget="theme-picker">
+    <span class="dot" aria-hidden="true"></span>צבע רקע
+</button>
+<div id="theme-picker" class="picker" popover="auto">
+    @foreach (var (group, themes) in Groups)
+    {
+        <p>@group</p>
+        @foreach (var (id, name) in themes)
+        {
+            <button type="button" aria-pressed="@(id == _current ? "true" : "false")" @onclick="() => Pick(id)">
+                <span class="swatch" data-theme="@id" aria-hidden="true"></span>@name
+            </button>
+        }
+    }
+</div>
+
+@code {
+    // The colors themselves are in app.css, under [data-theme].
+    private static readonly (string Group, (string Id, string Name)[] Themes)[] Groups =
+    [
+        ("כהים", [("green", "ירוק"), ("blue", "כחול"), ("purple", "סגול"), ("gray", "אפור"), ("brown", "חום")]),
+        ("בהירים", [("light-white", "לבן"), ("light-cream", "שמנת"), ("light-blue", "תכלת"), ("light-green", "ירוק בהיר")]),
+    ];
+
+    private string? _current;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _current = await Js.InvokeAsync<string>("theme.get");
+        StateHasChanged();
+    }
+
+    private async Task Pick(string id)
+    {
+        _current = id;
+        await Js.InvokeVoidAsync("theme.set", id);
+    }
+}
