@@ -1,0 +1,21 @@
+{
+  "title": "כפתור ו-debounce",
+  "short": "כפתור",
+  "register": "GPIOA->ODR",
+  "tests": {
+    "test_init_makes_pin_0_input": "button_init מגדירה את פין 0 ככניסה ולא נוגעת בשאר",
+    "test_read_pressed_and_released": "button_read מחזירה 1 כשלוחצים ו-0 כשעוזבים",
+    "test_read_ignores_other_pins": "button_read מתעלמת מפינים אחרים ומחזירה בדיוק 0 או 1",
+    "test_press_needs_5_stable_ticks": "לחיצה נספרת רק אחרי 5 קריאות יציבות",
+    "test_held_button_counts_once": "כפתור שמוחזק לחוץ נספר פעם אחת",
+    "test_bounce_counts_once": "לחיצה מקפצת נספרת פעם אחת",
+    "test_short_glitch_ignored": "רעש קצר לא נספר כלחיצה",
+    "test_release_not_counted": "שחרור הכפתור לא נספר כלחיצה",
+    "test_second_press_counts": "אחרי שחרור, לחיצה נוספת נספרת שוב"
+  },
+  "hints": [
+    "`button_read` היא בדיוק `read_bit` ממשימה 1, רק על `GPIOA->IDR`. ב-`button_init` כניסה היא `00`, אז מספיק לאפס את שני הביטים, כמו השורה הראשונה של `led_init`. ב-`button_update` התחילו בקריאה ל-`button_read` והשוו את התוצאה ל-`stable_state`.",
+    "אם הקריאה שווה ל-`stable_state`, שום דבר לא משתנה: מאפסים את `count` ומחזירים 0. אחרת מגדילים את `count`. כשהוא מגיע ל-`STABLE_TICKS`, המצב החדש מאושר: מעדכנים את `stable_state`, מאפסים את `count`, ומחזירים 1 רק אם המצב החדש הוא לחוץ.",
+    "השלד של `button_update`:\n\n```c\nint raw = button_read();\nif (raw == stable_state) { count = 0; return 0; }\ncount++;\nif (count < STABLE_TICKS) return 0;\n/* כאן: לעדכן את stable_state, לאפס את count, ולהחזיר 1 רק אם raw הוא 1 */\n```"
+  ]
+}

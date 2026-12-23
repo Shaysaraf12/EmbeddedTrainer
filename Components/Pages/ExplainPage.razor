@@ -1,0 +1,42 @@
+@page "/lesson/{Id}/more/{Name}"
+@inject LessonStore Store
+
+<PageTitle>@(_page?.Title ?? "ההסבר לא נמצא") · ביט אחר ביט</PageTitle>
+
+<header class="top">
+    <a class="brand" href="/"><img src="favicon.svg" alt="" width="34" height="34" /><span>ביט אחר ביט</span></a>
+    @if (_lesson is not null)
+    {
+        <a class="back" href="@($"lesson/{Id}")">חזרה למשימה: @_lesson.Meta.Title</a>
+    }
+</header>
+
+<main class="home">
+    <article class="explain">
+        @if (_page is not null)
+        {
+            <h1>@_page.Title</h1>
+            <div class="prose">@((MarkupString)_page.Html)</div>
+        }
+        else
+        {
+            <h1>ההסבר לא נמצא</h1>
+            <p>ייתכן שהקישור שגוי.</p>
+        }
+        <p><a class="start" href="@(_lesson is null ? "/" : $"lesson/{Id}")">@(_lesson is null ? "לעמוד הבית" : "חזרה למשימה")</a></p>
+    </article>
+</main>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string Name { get; set; } = "";
+
+    private Lesson? _lesson;
+    private ExtraPage? _page;
+
+    protected override void OnParametersSet()
+    {
+        _lesson = Store.Lessons.FirstOrDefault(l => l.Id == Id);
+        _page = _lesson?.Extras.GetValueOrDefault(Name);
+    }
+}

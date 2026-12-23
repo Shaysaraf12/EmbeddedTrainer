@@ -1,11 +1,25 @@
 @page "/lesson/{Id}"
 @inject LessonStore Store
-@inject NavigationManager Navigation
 
 @if (_lesson is not null)
 {
     @* The key gives every lesson its own editor and board. *@
     <LessonView @key="_lesson.Id" Current="_lesson" />
+}
+else
+{
+    @* Shown instead of redirecting: redirecting on the first load breaks the code editor's styles. *@
+    <PageTitle>המשימה לא נמצאה · ביט אחר ביט</PageTitle>
+    <header class="top">
+        <a class="brand" href="/"><img src="favicon.svg" alt="" width="34" height="34" /><span>ביט אחר ביט</span></a>
+    </header>
+    <main class="home">
+        <article class="explain">
+            <h1>המשימה לא נמצאה</h1>
+            <p>ייתכן שהקישור שגוי.</p>
+            <p><a class="start" href="/">לעמוד הבית</a></p>
+        </article>
+    </main>
 }
 
 @code {
@@ -13,9 +27,5 @@
 
     private Lesson? _lesson;
 
-    protected override void OnParametersSet()
-    {
-        _lesson = Store.Lessons.FirstOrDefault(l => l.Id == Id);
-        if (_lesson is null) Navigation.NavigateTo("/");
-    }
+    protected override void OnParametersSet() => _lesson = Store.Lessons.FirstOrDefault(l => l.Id == Id);
 }

@@ -9,9 +9,9 @@
             <path class="trace @on" d="@($"M{pin} 112 V{TraceY(bit)} H{x} V58")" />
             <circle class="via" cx="@x" cy="62" r="4" />
             <rect class="pin" x="@(pin - 4)" y="104" width="8" height="14" />
-            <circle class="glow @on" cx="@x" cy="34" r="27" />
+            <circle class="glow @on" cx="@x" cy="34" r="27" style="@(on == "on" ? GlowStyle : null)" />
             <rect class="led-base" x="@(x - 17)" y="17" width="34" height="34" rx="5" />
-            <circle class="led @on" cx="@x" cy="34" r="12" />
+            <circle class="led @on" cx="@x" cy="34" r="12" style="@(on == "on" ? LedStyle : null)" />
         }
         <rect class="chip" x="214" y="116" width="212" height="46" rx="4" />
         <circle class="chip-dot" cx="227" cy="150" r="4" />
@@ -44,11 +44,18 @@
     /// <summary>LEDs that are lit. A bit can be 1 while its LED is dark, if the pin is not an output.</summary>
     [Parameter] public byte Lit { get; set; }
 
+    /// <summary>How bright the lit LEDs are, 0 to 100. Null means fully on.</summary>
+    [Parameter] public int? Level { get; set; }
+
     /// <summary>Show the picture without the register below it.</summary>
     [Parameter] public bool LedsOnly { get; set; }
     [Parameter] public string Name { get; set; } = "reg";
     [Parameter] public string? Note { get; set; }
     [Parameter] public EventCallback<int> OnToggle { get; set; }
+
+    // A dimmer LED: less glow, and a color closer to the dark LED.
+    private string? GlowStyle => Level is { } level ? FormattableString.Invariant($"opacity: {0.35 * level / 100:0.###}") : null;
+    private string? LedStyle => Level is { } level ? $"fill: color-mix(in srgb, var(--led) {level}%, #83938a)" : null;
 
     private bool IsOn(int bit) => (Value >> bit & 1) == 1;
 

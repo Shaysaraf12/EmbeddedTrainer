@@ -12,5 +12,10 @@ window.theme = {
         return [base, ...["--card", "--line", "--muted"].map(name => style.getPropertyValue(name).trim())];
     },
 };
+
+// BlazorMonaco closes an editor but keeps its entry in this list, so remove it as well.
+window.forgetEditor = id => {
+    if (window.blazorMonaco) window.blazorMonaco.editors = window.blazorMonaco.editors.filter(e => e.id !== id);
+};
 try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "green"; }
 catch { document.documentElement.dataset.theme = "green"; }

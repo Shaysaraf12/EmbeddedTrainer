@@ -53,6 +53,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340p
 .prose h2, .prose h3, .help h2 { font-size: 20px; line-height: 1.3; }
 .prose > h2, .prose > h3:not(:first-child) { margin-top: 28px; }
 .prose ul { padding-inline-start: 20px; }
+.prose a { color: var(--accent); font-weight: 600; }
+.explain { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+.explain h1 { font-size: 34px; line-height: 1.2; margin-bottom: 20px; }
+.explain > p { margin-top: 36px; }
+/* Code boxes take only the width they need, so they sit on the right with the text. */
+.explain pre { width: fit-content; max-width: 100%; padding-inline-end: 32px; }
+.explain .start { display: inline-block; }
 code, pre, .board .value, .steps li button { font-variant-ligatures: none; }
 code { white-space: nowrap; font-family: var(--mono); font-size: .88em; direction: ltr; unicode-bidi: isolate; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
 pre { direction: ltr; text-align: left; margin: 0; padding: 14px 16px; background: var(--tint); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font: 14px/1.6 var(--mono); }
@@ -172,3 +179,13 @@ main.home { display: block; overflow-y: auto; }
     .editor-card { flex-basis: 420px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Scope: signals over time, under the board */
+.scope { background: var(--green); border-radius: 10px; padding: 12px 14px; margin-top: 10px; color: #e6f2ec; }
+.scope-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }
+.scope-row + .scope-row { margin-top: 6px; }
+.scope-label { font-size: 13px; font-weight: 600; }
+.scope svg { display: block; width: 100%; height: 30px; background: var(--green-deep); border-radius: 4px; }
+.scope-grid { stroke: #2c6652; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.scope-line { fill: none; stroke: var(--led); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.scope-caption { font-size: 13px; color: #c5d5cc; margin: 8px 0 0; }

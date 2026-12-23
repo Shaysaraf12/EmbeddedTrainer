@@ -102,7 +102,11 @@
 
         <div class="lower">
             <div>
-                <Board Value="_value" Lit="_lit" Name="@Current.Meta.Register" Note="@_note" OnToggle="ToggleLed" />
+                <Board Value="_value" Lit="_lit" Level="_level" Name="@Current.Meta.Register" Note="@_note" OnToggle="ToggleLed" />
+                @if (_result?.Waves.Count > 0)
+                {
+                    <Scope Waves="_result.Waves" />
+                }
                 @if (_result?.Steps.Count > 0)
                 {
                     <ol class="steps" dir="ltr" aria-label="צעדי ההרצה">
@@ -189,6 +193,7 @@
     private CancellationTokenSource? _playback;
     private byte _value, _lit;
     private string? _note;
+    private int? _level;
     private int _step = -1;
     private bool _ready, _running, _showSolution, _confirmSolution, _confirmReset, _disposed;
 
@@ -291,7 +296,7 @@
     private void Show(IReadOnlyList<BoardStep> steps, int index)
     {
         _step = index;
-        (_, _value, _lit, _note) = steps[index];
+        (_, _value, _lit, _note, _level) = steps[index];
     }
 
     private void ClearBoard()
@@ -299,6 +304,7 @@
         _step = -1;
         _value = _lit = 0;
         _note = null;
+        _level = null;
     }
 
     private void ToggleLed(int bit)
@@ -308,6 +314,7 @@
         _value ^= (byte)(1 << bit);
         _lit = _value;
         _note = null;
+        _level = null;
     }
 
     private void ShowHint()
@@ -371,7 +378,11 @@
         _playback?.Cancel();
         Progress.Save();
         // The library leaves the editor alive in the browser unless it is told to close it.
-        try { if (_ready) await _editor!.DisposeEditor(); }
+        try
+        {
+            if (_ready) await _editor!.DisposeEditor();
+            await Js.InvokeVoidAsync("forgetEditor", $"code-{Current.Id}");
+        }
         catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException) { }
     }
 }

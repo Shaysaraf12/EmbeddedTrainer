@@ -8,8 +8,12 @@ namespace EmbeddedTrainer.Services;
 public enum RunStatus { Passed, Failed, CompileError, TimedOut, Crashed, NoCompiler }
 
 public record TestResult(string Name, bool Passed, string? Detail, string? Expected, string? Actual);
-public record BoardStep(string Code, byte Value, byte Lit, string? Note);
-public record RunResult(RunStatus Status, IReadOnlyList<TestResult> Tests, IReadOnlyList<BoardStep> Steps, string Compiler);
+/// <summary>Level is how bright the lit LEDs are, 0 to 100, when PWM dims them.</summary>
+public record BoardStep(string Code, byte Value, byte Lit, string? Note, int? Level = null);
+/// <summary>A signal over time, one 0 or 1 per millisecond, drawn in the scope under the board.</summary>
+public record Wave(string Label, string Bits);
+public record RunResult(RunStatus Status, IReadOnlyList<TestResult> Tests, IReadOnlyList<BoardStep> Steps,
+    IReadOnlyList<Wave> Waves, string Compiler);
 
 /// <summary>Compiles the learner's C code with the lesson's tests, runs it and reads the results.</summary>
 public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> logger)
@@ -41,20 +45,20 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
             }
             catch (Win32Exception)
             {
-                return new RunResult(RunStatus.NoCompiler, [], [], "");
+                return new RunResult(RunStatus.NoCompiler, [], [], [], "");
             }
 
             if (build.TimedOut || build.ExitCode != 0)
-                return new RunResult(RunStatus.CompileError, [], [], build.TimedOut ? "GCC timed out" : build.Error);
+                return new RunResult(RunStatus.CompileError, [], [], [], build.TimedOut ? "GCC timed out" : build.Error);
 
             var run = await Execute(exe, work, RunLimit);
-            var (tests, steps) = Parse(run.Output);
+            var (tests, steps, waves) = Parse(run.Output);
             var finished = run.Output.Contains(" Tests ") && run.ExitCode is 0 or 1;
             var status = run.TimedOut ? RunStatus.TimedOut
                 : !finished || tests.Count == 0 ? RunStatus.Crashed
                 : run.ExitCode == 0 && tests.All(t => t.Passed) ? RunStatus.Passed
                 : RunStatus.Failed;
-            return new RunResult(status, tests, steps, build.Error);
+            return new RunResult(status, tests, steps, waves, build.Error);
         }
         finally
         {
@@ -66,28 +70,41 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
         }
     }
 
-    private static (List<TestResult>, List<BoardStep>) Parse(string output)
+    private const int WaveLimit = 400;
+
+    private static (List<TestResult>, List<BoardStep>, List<Wave>) Parse(string output)
     {
         var tests = new List<TestResult>();
         var steps = new List<BoardStep>();
+        var waves = new List<Wave>();
         foreach (var line in output.Split('\n').Select(l => l.TrimEnd('\r')))
         {
-            // @STEP|code|register value, optionally followed by |lit LEDs|note
+            // @STEP|code|register value, optionally followed by |lit LEDs|note|brightness
             if (line.StartsWith("@STEP|") && line.Split('|') is [_, var call, var text, .. var more] && byte.TryParse(text, out var value))
             {
                 var lit = more.Length > 0 && byte.TryParse(more[0], out var l) ? l : value;
-                steps.Add(new BoardStep(call, value, lit, more.Length > 1 ? more[1] : null));
+                int? level = more.Length > 2 && int.TryParse(more[2], out var b) ? Math.Clamp(b, 0, 100) : null;
+                steps.Add(new BoardStep(call, value, lit, more.Length > 1 ? more[1] : null, level));
+                continue;
+            }
+            // @WAVE|label|0110...
+            if (line.StartsWith("@WAVE|") && line.Split('|') is [_, var label, var bits]
+                && bits.Length is > 0 and <= WaveLimit && bits.All(c => c is '0' or '1') && waves.Count < 6)
+            {
+                waves.Add(new Wave(label, bits));
                 continue;
             }
             var m = TestLine().Match(line);
             if (!m.Success) continue;
             var detail = m.Groups[3].Success ? m.Groups[3].Value : null;
             var hex = HexValues().Match(detail ?? "");
-            tests.Add(new TestResult(m.Groups[1].Value, m.Groups[2].Value == "PASS", detail,
-                hex.Success ? Format(hex.Groups[1].Value) : null,
-                hex.Success ? Format(hex.Groups[2].Value) : null));
+            var number = NumberValues().Match(detail ?? "");
+            var (expected, actual) = hex.Success ? (Format(hex.Groups[1].Value), Format(hex.Groups[2].Value))
+                : number.Success ? (number.Groups[1].Value, number.Groups[2].Value)
+                : ((string?)null, (string?)null);
+            tests.Add(new TestResult(m.Groups[1].Value, m.Groups[2].Value == "PASS", detail, expected, actual));
         }
-        return (tests, steps);
+        return (tests, steps, waves);
     }
 
     /// <summary>One byte is clearest in binary; wider values stay in hex.</summary>
@@ -100,6 +117,9 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
     [GeneratedRegex(@"Expected 0x([0-9A-Fa-f]{2,8}) Was 0x([0-9A-Fa-f]{2,8})\b")]
     private static partial Regex HexValues();
 
+    [GeneratedRegex(@"^Expected (-?\d+) Was (-?\d+)$")]
+    private static partial Regex NumberValues();
+
     private record ProcessResult(int ExitCode, bool TimedOut, string Output, string Error);
 
     private static async Task<ProcessResult> Execute(string file, string folder, TimeSpan limit, params string[] args)
@@ -108,6 +128,8 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
         {
             WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true,
+            // The C programs print UTF-8, such as the Hebrew labels of the scope.
+            StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var arg in args) info.ArgumentList.Add(arg);
 

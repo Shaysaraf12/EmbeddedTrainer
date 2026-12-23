@@ -1,6 +1,6 @@
 # Bit by Bit (ביט אחר ביט)
 
-> **🚧 Work in progress.** Two of the eight planned lessons are ready.
+> **🚧 Work in progress.** Four of the eight planned lessons are ready.
 
 An interactive app, in Hebrew, for learning embedded development in C. Each lesson explains one topic, then asks you to complete real C code. The app compiles your code with GCC, tests it, and shows the result on a virtual board. No hardware is needed.
 
@@ -23,8 +23,8 @@ An interactive app, in Hebrew, for learning embedded development in C. Each less
 |---|---|---|
 | 1 | Bit operations | Ready |
 | 2 | Driving an LED through GPIO registers | Ready |
-| 3 | Button and debounce | Planned |
-| 4 | Timers and PWM | Planned |
+| 3 | Reading a button, with debounce | Ready |
+| 4 | Timers and PWM | Ready |
 | 5 | Interrupts | Planned |
 | 6 | UART | Planned |
 | 7 | I2C | Planned |
