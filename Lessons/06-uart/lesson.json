@@ -1,0 +1,22 @@
+{
+  "title": "UART ו-ring buffer",
+  "short": "UART",
+  "register": "USART2->DR",
+  "tests": {
+    "test_baud_115200": "BRR נכון עבור 115200",
+    "test_baud_9600": "BRR נכון עבור 9600",
+    "test_init_turns_everything_on": "uart_init מדליקה את ארבעת הביטים ב-CR1 ולא נוגעת בשאר",
+    "test_read_empty_returns_0": "קריאה מתור ריק מחזירה 0",
+    "test_one_byte": "תו אחד שהגיע נקרא",
+    "test_keeps_order": "התווים נקראים לפי הסדר שבו הגיעו",
+    "test_handler_needs_rxne": "ה-handler לא מכניס תו כש-RXNE כבוי",
+    "test_wraps_around": "התור מסתובב אחרי התא האחרון",
+    "test_full_buffer_drops_new_bytes": "בתור מלא תווים חדשים לא נכנסים",
+    "test_room_again_after_read": "אחרי קריאה יש שוב מקום"
+  },
+  "hints": [
+    "ב-`uart_init` שתי שורות: `BRR` עם `=`, ו-`CR1` עם `|=` וארבעת הביטים מחוברים ב-`|`. ב-handler: `if (USART2->SR & USART_SR_RXNE)`, ואז `rx_put` עם מה שב-`DR`.",
+    "ב-`rx_put` חשבו קודם את התא הבא: `(rx_head + 1) % RX_SIZE`. אם הוא שווה ל-`rx_tail`, מחזירים 0. אחרת כותבים ל-`rx_buf[rx_head]` ומעדכנים את `rx_head`. ב-`uart_read`, אם `rx_tail == rx_head` מחזירים 0. אחרת לוקחים את `rx_buf[rx_tail]` ומקדמים את `rx_tail` באותה דרך.",
+    "```c\nint rx_put(uint8_t byte)\n{\n    uint8_t next = (rx_head + 1) % RX_SIZE;\n    if (next == rx_tail)\n        return 0;\n    rx_buf[rx_head] = byte;\n    rx_head = next;\n    return 1;\n}\n```\n\n`uart_read` היא תמונת ראי: בודקים ריק, לוקחים מ-`rx_tail`, ומקדמים אותו."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "פסיקות",
+  "short": "פסיקות",
+  "register": "GPIOA->ODR",
+  "tests": {
+    "test_init_rising_edge": "button_irq_init מדליקה את קו 0 ב-RTSR ולא נוגעת בשאר",
+    "test_init_unmasks_line_0": "button_irq_init מדליקה את קו 0 ב-IMR ולא נוגעת בשאר",
+    "test_init_enables_in_nvic": "button_irq_init מדליקה את פסיקה 6 ב-NVIC",
+    "test_handler_counts_presses": "כל הפעלה של ה-handler נספרת",
+    "test_handler_writes_1_to_its_bit_only": "ה-handler כותב 1 רק לביט שלו ב-PR",
+    "test_handler_ignores_other_lines": "ה-handler לא סופר כשקו 0 לא מחכה",
+    "test_take_starts_again_from_0": "take_presses מחזירה את המספר ומאפסת",
+    "test_take_turns_interrupts_off": "take_presses מכבה פסיקות",
+    "test_take_turns_interrupts_back_on": "take_presses מדליקה פסיקות שוב בסוף"
+  },
+  "hints": [
+    "ב-`button_irq_init` יש שלוש שורות, אחת לכל שער, וכולן עם `|=`. בקווי EXTI הביט הוא מספר הקו, `BUTTON_LINE`. ב-NVIC הביט הוא מספר הפסיקה, `EXTI0_IRQn`.",
+    "ב-handler: קודם בודקים אם `EXTI->PR & (1u << BUTTON_LINE)`. אם כן, כותבים ל-`PR` את אותו ביט עם `=` ולא עם `|=`, ומגדילים את `presses`. ב-`take_presses`: `__disable_irq()`, שומרים את `presses` במשתנה מקומי, מאפסים, `__enable_irq()`, ומחזירים את המשתנה המקומי.",
+    "```c\nvoid EXTI0_IRQHandler(void)\n{\n    if (EXTI->PR & (1u << BUTTON_LINE)) {\n        EXTI->PR = (1u << BUTTON_LINE);\n        presses++;\n    }\n}\n```\n\nו-`take_presses` היא ארבע שורות בין `__disable_irq()` ל-`return`."
+  ]
+}

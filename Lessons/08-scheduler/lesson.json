@@ -1,0 +1,20 @@
+{
+  "title": "מתזמן משימות",
+  "short": "מתזמן",
+  "register": "ticks",
+  "tests": {
+    "test_tick_counts_milliseconds": "SysTick_Handler מקדמת את השעון ו-millis מחזירה אותו",
+    "test_add_returns_index": "scheduler_add מחזירה את המיקום בטבלה",
+    "test_add_to_full_table": "בטבלה מלאה scheduler_add מחזירה שגיאה",
+    "test_waits_a_full_period": "משימה רצה לראשונה רק אחרי period שלם",
+    "test_runs_every_period": "משימה של 10 רצה 10 פעמים ב-100 מילישניות",
+    "test_two_rates": "שתי משימות, כל אחת בקצב שלה",
+    "test_starts_counting_from_now": "משימה סופרת מרגע ההוספה, לא מ-0",
+    "test_survives_wraparound": "התזמון נכון גם כשהשעון חוזר ל-0"
+  },
+  "hints": [
+    "`SysTick_Handler` ו-`millis` הן שורה אחת כל אחת. ב-`scheduler_add` בודקים קודם אם `task_count` הגיע ל-`MAX_TASKS`. אם לא, ממלאים את `tasks[task_count]`: `fn`, `period`, ו-`last` שהוא `millis()`.",
+    "בסוף `scheduler_add` מחזירים את המיקום ומגדילים את `task_count`: `return task_count++;`. ב-`scheduler_run` שומרים את `millis()` במשתנה `now`, ובלולאה על כל המשימות בודקים `now - tasks[i].last >= tasks[i].period`.",
+    "```c\nvoid scheduler_run(void)\n{\n    uint32_t now = millis();\n    for (int i = 0; i < task_count; i++) {\n        if (now - tasks[i].last >= tasks[i].period) {\n            tasks[i].last = now;\n            /* here: run the task */\n        }\n    }\n}\n```"
+  ]
+}

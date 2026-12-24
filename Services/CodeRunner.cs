@@ -11,7 +11,10 @@ public record TestResult(string Name, bool Passed, string? Detail, string? Expec
 /// <summary>Level is how bright the lit LEDs are, 0 to 100, when PWM dims them.</summary>
 public record BoardStep(string Code, byte Value, byte Lit, string? Note, int? Level = null);
 /// <summary>A signal over time, one 0 or 1 per millisecond, drawn in the scope under the board.</summary>
-public record Wave(string Label, string Bits);
+public record Wave(string Label, string Bits, WaveMark[]? Marks = null);
+
+/// <summary>A label over part of a wave, from tick From up to tick To.</summary>
+public record WaveMark(int From, int To, string Text);
 public record RunResult(RunStatus Status, IReadOnlyList<TestResult> Tests, IReadOnlyList<BoardStep> Steps,
     IReadOnlyList<Wave> Waves, string Compiler);
 
@@ -99,8 +102,10 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
             var detail = m.Groups[3].Success ? m.Groups[3].Value : null;
             var hex = HexValues().Match(detail ?? "");
             var number = NumberValues().Match(detail ?? "");
+            var quoted = TextValues().Match(detail ?? "");
             var (expected, actual) = hex.Success ? (Format(hex.Groups[1].Value), Format(hex.Groups[2].Value))
                 : number.Success ? (number.Groups[1].Value, number.Groups[2].Value)
+                : quoted.Success ? ($"\"{quoted.Groups[1].Value}\"", $"\"{quoted.Groups[2].Value}\"")
                 : ((string?)null, (string?)null);
             tests.Add(new TestResult(m.Groups[1].Value, m.Groups[2].Value == "PASS", detail, expected, actual));
         }
@@ -119,6 +124,9 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
 
     [GeneratedRegex(@"^Expected (-?\d+) Was (-?\d+)$")]
     private static partial Regex NumberValues();
+
+    [GeneratedRegex(@"^Expected '(.*)' Was '(.*)'$")]
+    private static partial Regex TextValues();
 
     private record ProcessResult(int ExitCode, bool TimedOut, string Output, string Error);
 

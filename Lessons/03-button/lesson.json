@@ -10,12 +10,36 @@
     "test_held_button_counts_once": "כפתור שמוחזק לחוץ נספר פעם אחת",
     "test_bounce_counts_once": "לחיצה מקפצת נספרת פעם אחת",
     "test_short_glitch_ignored": "רעש קצר לא נספר כלחיצה",
+    "test_glitch_while_held_ignored": "רעש קצר בזמן החזקה לא נספר כלחיצה נוספת",
     "test_release_not_counted": "שחרור הכפתור לא נספר כלחיצה",
     "test_second_press_counts": "אחרי שחרור, לחיצה נוספת נספרת שוב"
   },
   "hints": [
-    "`button_read` היא בדיוק `read_bit` ממשימה 1, רק על `GPIOA->IDR`. ב-`button_init` כניסה היא `00`, אז מספיק לאפס את שני הביטים, כמו השורה הראשונה של `led_init`. ב-`button_update` התחילו בקריאה ל-`button_read` והשוו את התוצאה ל-`stable_state`.",
-    "אם הקריאה שווה ל-`stable_state`, שום דבר לא משתנה: מאפסים את `count` ומחזירים 0. אחרת מגדילים את `count`. כשהוא מגיע ל-`STABLE_TICKS`, המצב החדש מאושר: מעדכנים את `stable_state`, מאפסים את `count`, ומחזירים 1 רק אם המצב החדש הוא לחוץ.",
-    "השלד של `button_update`:\n\n```c\nint raw = button_read();\nif (raw == stable_state) { count = 0; return 0; }\ncount++;\nif (count < STABLE_TICKS) return 0;\n/* כאן: לעדכן את stable_state, לאפס את count, ולהחזיר 1 רק אם raw הוא 1 */\n```"
+    "`button_read` היא בדיוק `read_bit` ממשימה 1, רק על `GPIOA->IDR`. ב-`button_init` כניסה היא `00`, אז מספיק לאפס את שני הביטים, כמו השורה הראשונה של `led_init`, ולאפס את שני המשתנים. את `button_update` התחילו בקריאה ל-`button_read`, והשוו את התוצאה ל-`stable_state`.",
+    "אם הקריאה שווה ל-`stable_state`: מאפסים את `count` ומחזירים 0. אחרת מגדילים את `count`. כשהוא מגיע ל-`STABLE_TICKS`, המצב החדש מאושר: מעדכנים את `stable_state`, מאפסים את `count`, ומחזירים 1 רק אם המצב החדש הוא לחוץ.",
+    "השלד של `button_update`:\n\n```c\nint reading = button_read();\nif (reading == stable_state) {\n    count = 0;\n    return 0;\n}\ncount++;\nif (count < STABLE_TICKS)\n    return 0;\n/* here: update stable_state, reset count, return 1 only if reading is 1 */\n```"
+  ],
+  "waves": [
+    {
+      "label": "כפתור PA0",
+      "bits": "0101101111111111111111111010010000000000",
+      "marks": [
+        {
+          "from": 1,
+          "to": 6,
+          "text": "קפיצות"
+        },
+        {
+          "from": 6,
+          "to": 25,
+          "text": "לחוץ"
+        },
+        {
+          "from": 25,
+          "to": 30,
+          "text": "שחרור"
+        }
+      ]
+    }
   ]
 }

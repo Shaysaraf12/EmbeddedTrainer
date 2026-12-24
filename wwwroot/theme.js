@@ -19,3 +19,6 @@ window.forgetEditor = id => {
 };
 try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "green"; }
 catch { document.documentElement.dataset.theme = "green"; }
+
+// The same colors as the editor, for the read-only header files.
+window.colorizeC = text => monaco.editor.colorize(text, "c", { tabSize: 4 });

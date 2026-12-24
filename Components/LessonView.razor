@@ -38,7 +38,19 @@
         {
             <p class="revisit-note">פתחתם את הפתרון, אז המשימה מסומנת לחזרה. לחצו על "התחלה מחדש" ונסו לפתור לבד.</p>
         }
-        <div class="prose">@((MarkupString)Current.ReadmeHtml)</div>
+        <div class="prose">
+            @foreach (var part in Current.Readme)
+            {
+                if (part.Quiz is { } quiz)
+                {
+                    <QuizBox Item="quiz" />
+                }
+                else
+                {
+                    @((MarkupString)part.Html!)
+                }
+            }
+        </div>
 
         <section class="help">
             <h2>נתקעתם?</h2>
@@ -81,7 +93,15 @@
     <div class="bench">
         <section class="editor-card" aria-label="עורך הקוד">
             <div class="bar">
-                <span class="file" dir="ltr">student.c</span>
+                <div class="files" role="tablist" aria-label="קבצים" dir="ltr">
+                    <button type="button" role="tab" class="@(_file is null ? "active" : "")" aria-selected="@(_file is null ? "true" : "false")"
+                            @onclick="() => ShowFile(null)">student.c</button>
+                    @foreach (var header in Current.Headers)
+                    {
+                        <button type="button" role="tab" class="@(_file == header ? "active" : "")" aria-selected="@(_file == header ? "true" : "false")"
+                                @onclick="() => ShowFile(header)">@header.Name</button>
+                    }
+                </div>
                 @if (_confirmReset)
                 {
                     <span>למחוק את הקוד שכתבתם?</span>
@@ -94,9 +114,16 @@
                 }
                 <button type="button" class="run" disabled="@(_running || !_ready)" @onclick="Run">@(_running ? "בודק…" : "הרצה ובדיקה")</button>
             </div>
-            <div class="editor-host" dir="ltr">
+            <div class="editor-host @(_file is null ? "" : "showing-header")" dir="ltr">
                 <StandaloneCodeEditor @ref="_editor" Id="@($"code-{Current.Id}")" ConstructionOptions="EditorOptions"
                                       OnDidInit="EditorReady" OnDidChangeModelContent="CodeChanged" />
+                @if (_file is not null)
+                {
+                    <section class="header-view" role="tabpanel" aria-label="@_file.Name">
+                        <p class="header-note" dir="rtl">לקריאה בלבד. הקובץ הזה כבר מחובר לקוד שלכם עם <code>#include</code>.</p>
+                        <pre><code>@((MarkupString)_fileHtml)</code></pre>
+                    </section>
+                }
             </div>
         </section>
 
@@ -106,6 +133,10 @@
                 @if (_result?.Waves.Count > 0)
                 {
                     <Scope Waves="_result.Waves" />
+                }
+                else if (Current.Meta.Waves is { Length: > 0 } waves)
+                {
+                    <Scope Waves="waves" />
                 }
                 @if (_result?.Steps.Count > 0)
                 {
@@ -149,7 +180,7 @@
                         }
                         else
                         {
-                            <p>סיימתם את כל המשימות שיש כרגע. הבאות עוד בבנייה.</p>
+                            <p>סיימתם את כל המשימות במסלול!</p>
                         }
                     }
                     <ul>
@@ -194,6 +225,8 @@
     private byte _value, _lit;
     private string? _note;
     private int? _level;
+    private SourceFile? _file;
+    private string _fileHtml = "";
     private int _step = -1;
     private bool _ready, _running, _showSolution, _confirmSolution, _confirmReset, _disposed;
 
@@ -315,6 +348,16 @@
         _lit = _value;
         _note = null;
         _level = null;
+    }
+
+    // Monaco colors the header like the editor. Without it, plain text is still readable.
+    private async Task ShowFile(SourceFile? file)
+    {
+        _file = file;
+        if (file is null) return;
+        _fileHtml = System.Net.WebUtility.HtmlEncode(file.Text);
+        try { _fileHtml = await Js.InvokeAsync<string>("colorizeC", file.Text); }
+        catch (JSException) { }
     }
 
     private void ShowHint()

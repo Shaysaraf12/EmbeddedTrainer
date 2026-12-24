@@ -7,7 +7,7 @@
 static uint8_t stable_state = 0; // confirmed state: 0 released, 1 pressed
 static uint8_t count = 0;        // readings in a row that differ from stable_state
 
-// Make the button pin an input (MODER = 00) and reset the state
+// Make the button pin an input (MODER = 00) and reset both variables
 void button_init(void)
 {
     // TODO
@@ -21,7 +21,7 @@ int button_read(void)
 }
 
 // Called once every millisecond.
-// Return 1 only once per press, after it has been stable for STABLE_TICKS readings.
+// Return 1 only at the moment a new press is confirmed.
 int button_update(void)
 {
     // TODO

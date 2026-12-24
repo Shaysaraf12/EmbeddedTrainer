@@ -4,6 +4,16 @@
     {
         <div class="scope-row">
             <span class="scope-label" dir="auto">@wave.Label</span>
+            <div class="scope-track">
+            @if (wave.Marks is { Length: > 0 } marks)
+            {
+                <div class="scope-marks" dir="ltr">
+                    @foreach (var mark in marks)
+                    {
+                        <span style="@MarkStyle(mark)">@mark.Text</span>
+                    }
+                </div>
+            }
             <svg viewBox="@($"0 0 {Ticks} 10")" preserveAspectRatio="none" direction="ltr" role="img"
                  aria-label="@($"{wave.Label}: {Highs(wave.Bits)} מילישניות במצב 1")">
                 @for (var t = 5; t < Ticks; t += 5)
@@ -12,6 +22,7 @@
                 }
                 <path class="scope-line" d="@PathOf(wave.Bits)" />
             </svg>
+            </div>
         </div>
     }
     <p class="scope-caption">משמאל לימין עובר הזמן. בין שני קווים אנכיים יש 5 צעדים.</p>
@@ -21,6 +32,10 @@
     [Parameter, EditorRequired] public IReadOnlyList<Wave> Waves { get; set; } = [];
 
     private int Ticks => Waves.Max(w => w.Bits.Length);
+
+    // Placed by percent, so the label sits over its part of the line at any width.
+    private string MarkStyle(WaveMark mark) => FormattableString.Invariant(
+        $"left: {100.0 * mark.From / Ticks:0.##}%; width: {100.0 * (mark.To - mark.From) / Ticks:0.##}%");
 
     private static int Highs(string bits) => bits.Count(c => c == '1');
 

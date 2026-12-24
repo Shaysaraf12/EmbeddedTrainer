@@ -81,6 +81,11 @@ static void test_short_glitch_ignored(void)
     TEST_ASSERT_EQUAL_INT(0, feed("0001110000110100000000"));
 }
 
+static void test_glitch_while_held_ignored(void)
+{
+    TEST_ASSERT_EQUAL_INT(1, feed("1111111111" "1110111111111"));
+}
+
 static void test_release_not_counted(void)
 {
     feed("1111111111");
@@ -106,6 +111,7 @@ int main(void)
     RUN_TEST(test_held_button_counts_once);
     RUN_TEST(test_bounce_counts_once);
     RUN_TEST(test_short_glitch_ignored);
+    RUN_TEST(test_glitch_while_held_ignored);
     RUN_TEST(test_release_not_counted);
     RUN_TEST(test_second_press_counts);
     int failures = UNITY_END();

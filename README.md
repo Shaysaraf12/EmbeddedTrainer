@@ -1,6 +1,6 @@
 # Bit by Bit (ביט אחר ביט)
 
-> **🚧 Work in progress.** Four of the eight planned lessons are ready.
+> **🚧 Work in progress.** All eight lessons of the embedded track are ready. An operating-systems track is planned next.
 
 An interactive app, in Hebrew, for learning embedded development in C. Each lesson explains one topic, then asks you to complete real C code. The app compiles your code with GCC, tests it, and shows the result on a virtual board. No hardware is needed.
 
@@ -25,10 +25,10 @@ An interactive app, in Hebrew, for learning embedded development in C. Each less
 | 2 | Driving an LED through GPIO registers | Ready |
 | 3 | Reading a button, with debounce | Ready |
 | 4 | Timers and PWM | Ready |
-| 5 | Interrupts | Planned |
-| 6 | UART | Planned |
-| 7 | I2C | Planned |
-| 8 | Task scheduler | Planned |
+| 5 | Interrupts | Ready |
+| 6 | UART with a ring buffer | Ready |
+| 7 | I2C temperature sensor | Ready |
+| 8 | Task scheduler | Ready |
 
 ## Run it
 

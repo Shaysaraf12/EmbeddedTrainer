@@ -1,0 +1,22 @@
+{
+  "title": "I2C וחיישן טמפרטורה",
+  "short": "I2C",
+  "register": "SDA",
+  "tests": {
+    "test_write_address_first": "השיחה מתחילה ב-START ובכתובת לכתיבה",
+    "test_then_register_number": "אחרי הכתובת נשלח מספר הרגיסטר",
+    "test_restart_in_read_mode": "START נוסף ואחריו הכתובת לקריאה",
+    "test_ack_all_but_last_then_stop": "ACK על כל בית חוץ מהאחרון, ובסוף STOP",
+    "test_returns_the_bytes": "הבתים שהתקבלו נשמרים ב-buf",
+    "test_missing_device": "אם אין תשובה לכתובת: STOP והחזרת שגיאה",
+    "test_temp_positive": "temp_raw: טמפרטורה חיובית",
+    "test_temp_with_fraction": "temp_raw: טמפרטורה עם שבר",
+    "test_temp_negative": "temp_raw: טמפרטורה שלילית",
+    "test_centi": "temp_centi הופכת למאיות מעלה"
+  },
+  "hints": [
+    "כתבו את `i2c_read_regs` לפי השורה מצעד 3, פונקציה אחת לכל מילה: `i2c_start()`, `i2c_write` של הכתובת לכתיבה, `i2c_write` של `reg`, שוב `i2c_start()`, `i2c_write` של הכתובת לקריאה, `i2c_read` בלולאה, ו-`i2c_stop()`.",
+    "בלולאה: `buf[i] = i2c_read(i < len - 1);`, שנותן ACK לכל בית חוץ מהאחרון. את הערך ש-`i2c_write` של הכתובת הראשונה מחזיר בודקים: אם הוא 0, קוראים ל-`i2c_stop()` ומחזירים `-1`. ב-`temp_raw` קוראים ל-`i2c_read_regs(SENSOR_ADDR, TEMP_REG, buf, 2)`.",
+    "```c\nreturn (int16_t)((buf[0] << 8) | buf[1]) >> 4;\n```\n\nההמרה ל-`int16_t` באה **לפני** ההזזה, כדי שהסימן יישמר. ב-`temp_centi`: `raw * 100 / 16`."
+  ]
+}
