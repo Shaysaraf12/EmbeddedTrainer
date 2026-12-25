@@ -1,0 +1,23 @@
+{
+  "title": "מעגל ברשימה מקושרת",
+  "short": "מעגל",
+  "register": "",
+  "tests": {
+    "test_no_cycle": "רשימה בלי מעגל",
+    "test_empty": "רשימה ריקה",
+    "test_one_node": "צומת אחד בלי מעגל",
+    "test_points_to_itself": "צומת שמצביע לעצמו",
+    "test_back_to_head": "מעגל שחוזר לראש",
+    "test_back_to_middle": "מעגל שחוזר לאמצע",
+    "test_long_list": "רשימה ארוכה בלי מעגל",
+    "test_long_cycle": "רשימה ארוכה עם מעגל"
+  },
+  "hints": [
+    "אם פשוט הולכים על הרשימה עד `nullptr`, ברשימה עם מעגל לא מגיעים לשם אף פעם. מה אם שני מצביעים הולכים עליה במהירויות שונות?",
+    "שני מצביעים מתחילים בראש: `slow` מתקדם צעד אחד בכל פעם, ו-`fast` שני צעדים. אם אין מעגל, `fast` מגיע ל-`nullptr`. אם יש מעגל, `fast` \"מקיף\" את `slow` ופוגש אותו. זה נקרא האלגוריתם של Floyd, או הצב והארנב.",
+    "```cpp\nNode* slow = head;\nNode* fast = head;\nwhile (fast && fast->next) {\n    /* here: move slow one step and fast two steps, then compare them */\n}\nreturn false;\n```"
+  ],
+  "kind": "code",
+  "language": "cpp",
+  "board": false
+}

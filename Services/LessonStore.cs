@@ -4,9 +4,17 @@ using Markdig;
 
 namespace EmbeddedTrainer.Services;
 
-/// <summary>Waves, if any, are drawn in the scope before the first run.</summary>
+/// <summary>
+/// Waves, if any, are drawn in the scope before the first run. Language is "c" or "cpp".
+/// Kind "quiz" is a lesson of questions only, with no code. Board false hides the virtual board.
+/// </summary>
 public record LessonMeta(string Title, string Short, string Register, Dictionary<string, string> Tests, string[] Hints,
-    Wave[]? Waves = null);
+    Wave[]? Waves = null, string Language = "c", string Kind = "code", bool Board = true)
+{
+    public bool IsCpp => Language == "cpp";
+    public bool IsQuiz => Kind == "quiz";
+    public string StudentFile => IsCpp ? "student.cpp" : "student.c";
+}
 
 public record Lesson(string Id, string Folder, LessonMeta Meta, IReadOnlyList<ReadmePart> Readme, string[] HintsHtml,
     string Starter, string Solution, string SolutionHtml, IReadOnlyDictionary<string, ExtraPage> Extras,
@@ -21,10 +29,15 @@ public record ReadmePart(string? Html, Quiz? Quiz);
 public record Quiz(string QuestionHtml, IReadOnlyList<QuizOption> Options);
 public record QuizOption(string Html, bool Correct, string FeedbackHtml);
 
+/// <summary>A track is a folder under Lessons/ with a track.json and one folder per lesson.</summary>
+public record Track(string Id, string Title, string Description, IReadOnlyList<Lesson> Lessons, string[] Upcoming);
+
+public record TrackMeta(int Order, string Title, string Description, string[] Upcoming);
+
 /// <summary>A longer explanation on its own page, linked from the lesson as lesson/{id}/more/{name}.</summary>
 public record ExtraPage(string Title, string Html);
 
-/// <summary>Loads every folder under Lessons/.</summary>
+/// <summary>Loads every track under Lessons/, and every lesson in it.</summary>
 public partial class LessonStore
 {
     private static readonly MarkdownPipeline Pipeline =
@@ -32,20 +45,32 @@ public partial class LessonStore
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>Lessons that are planned but not written yet.</summary>
-    public static readonly string[] Upcoming = [];
+    public IReadOnlyList<Track> Tracks { get; }
 
+    /// <summary>All lessons of all tracks. Lesson ids are unique across tracks.</summary>
     public IReadOnlyList<Lesson> Lessons { get; }
 
     public LessonStore(IWebHostEnvironment env)
     {
-        Lessons = Directory.GetDirectories(Path.Combine(env.ContentRootPath, "Lessons"))
-            .Order().Select(Load).ToList();
+        Tracks = Directory.GetDirectories(Path.Combine(env.ContentRootPath, "Lessons"))
+            .Select(LoadTrack).OrderBy(t => t.Order).Select(t => t.Track).ToList();
+        Lessons = Tracks.SelectMany(t => t.Lessons).ToList();
+    }
+
+    public Track TrackOf(Lesson lesson) => Tracks.First(t => t.Lessons.Contains(lesson));
+
+    private static (int Order, Track Track) LoadTrack(string folder)
+    {
+        var meta = JsonSerializer.Deserialize<TrackMeta>(File.ReadAllText(Path.Combine(folder, "track.json")), Json)!;
+        var lessons = Directory.GetDirectories(folder).Order().Select(Load).ToList();
+        return (meta.Order, new Track(Path.GetFileName(folder), meta.Title, meta.Description, lessons, meta.Upcoming));
     }
 
     private static Lesson Load(string folder)
     {
         string Read(string name) => File.ReadAllText(Path.Combine(folder, name));
+        // A lesson of questions only has no code files.
+        string ReadIfThere(string name) => File.Exists(Path.Combine(folder, name)) ? Read(name) : "";
         string Html(string markdown) => Isolate(Markdown.ToHtml(markdown, Pipeline));
 
         var meta = JsonSerializer.Deserialize<LessonMeta>(Read("lesson.json"), Json)!;
@@ -53,8 +78,9 @@ public partial class LessonStore
         var extras = (Directory.Exists(more) ? Directory.GetFiles(more, "*.md") : [])
             .ToDictionary(file => Path.GetFileNameWithoutExtension(file), file => Extra(File.ReadAllText(file)));
         return new Lesson(Path.GetFileName(folder), folder, meta, Parts(Read("README.md")),
-            meta.Hints.Select(Html).ToArray(), Read("starter.c"), Read("solution.c"), Html(Read("solution.md")), extras,
-            Directory.GetFiles(folder, "*.h").Order().Select(f => new SourceFile(Path.GetFileName(f), File.ReadAllText(f))).ToList());
+            meta.Hints.Select(Html).ToArray(), ReadIfThere(meta.StudentFile.Replace("student", "starter")),
+            ReadIfThere(meta.StudentFile.Replace("student", "solution")), Html(ReadIfThere("solution.md")), extras,
+            Directory.GetFiles(folder, "*.h").Concat(Directory.GetFiles(folder, "*.hpp")).Order().Select(f => new SourceFile(Path.GetFileName(f), File.ReadAllText(f))).ToList());
     }
 
     // A ```quiz block is a question line, then one line per answer:

@@ -1,0 +1,77 @@
+@inject ProgressStore Progress
+
+@* One track on the home page: progress, where to continue, and its lessons. *@
+<section class="course" aria-labelledby="@($"course-{Track.Id}")">
+    <div class="course-text">
+        <h2 id="@($"course-{Track.Id}")">@Track.Title</h2>
+        <p>@Track.Description</p>
+        <p>סיימתם @Done מתוך @Track.Lessons.Count המשימות שמוכנות.</p>
+        <a class="start" href="@($"lesson/{_next.Id}")">@StartText</a>
+    </div>
+    <Board Lit="_lit" LedsOnly="true" />
+    <details class="plan-box">
+        <summary>המשימות במסלול</summary>
+        <ol class="plan">
+            @for (var i = 0; i < Track.Lessons.Count; i++)
+            {
+                var lesson = Track.Lessons[i];
+                var state = Progress.Get(lesson.Id).State;
+                <li class="@state">
+                    <a href="@($"lesson/{lesson.Id}")">
+                        <span class="node">@(state == "done" ? "✓" : (i + 1).ToString())</span>
+                        <span>@lesson.Meta.Title</span>
+                        <small>@(state switch { "done" => "הושלמה", "revisit" => "לחזור אליה", _ => "" })</small>
+                    </a>
+                </li>
+            }
+            @for (var i = 0; i < Track.Upcoming.Length; i++)
+            {
+                <li>
+                    <div class="later">
+                        <span class="node">@(Track.Lessons.Count + i + 1)</span>
+                        <span>@Track.Upcoming[i]</span>
+                        <small>בקרוב</small>
+                    </div>
+                </li>
+            }
+        </ol>
+    </details>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Track Track { get; set; } = default!;
+
+    private Lesson _next = default!;
+    private byte _lit;
+
+    private int Done => Track.Lessons.Count(l => Progress.Get(l.Id).State == "done");
+    private bool Started => Track.Lessons.Any(l => Progress.Get(l.Id).OpenedAt is not null || Progress.Get(l.Id).Code is not null);
+
+    private string StartText => !Started ? "מתחילים"
+        : Finished(_next) ? "חזרה למשימות"
+        : $"ממשיכים: {_next.Meta.Title}";
+
+    private bool Finished(Lesson lesson) => Progress.Get(lesson.Id) is { Passed: true } or { SolutionSeen: true };
+
+    protected override void OnParametersSet()
+    {
+        // Continue with the lesson opened last, or with the first unfinished one if that is finished.
+        var last = Track.Lessons.Where(l => Progress.Get(l.Id).OpenedAt is not null)
+            .MaxBy(l => Progress.Get(l.Id).OpenedAt);
+        _next = last is not null && !Finished(last) ? last
+            : Track.Lessons.FirstOrDefault(l => !Finished(l)) ?? Track.Lessons[^1];
+
+        // One LED per lesson. A longer track lights them in proportion to its progress.
+        _lit = 0;
+        var planned = Track.Lessons.Count + Track.Upcoming.Length;
+        if (planned <= 8)
+        {
+            for (var i = 0; i < Track.Lessons.Count; i++)
+                if (Progress.Get(Track.Lessons[i].Id).State == "done") _lit |= (byte)(1 << i);
+        }
+        else
+        {
+            for (var i = 0; i < Done * 8 / planned; i++) _lit |= (byte)(1 << i);
+        }
+    }
+}

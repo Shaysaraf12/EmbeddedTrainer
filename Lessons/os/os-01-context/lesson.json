@@ -1,0 +1,21 @@
+{
+  "title": "משימות ו-context switch",
+  "short": "context switch",
+  "register": "CPU->r[0]",
+  "tests": {
+    "test_init_puts_one_frame_on_top": "task_init שמה frame אחד בראש המחסנית",
+    "test_init_frame_starts_at_entry": "ב-frame של משימה חדשה: pc הוא כתובת ההתחלה, והרגיסטרים 0",
+    "test_load_starts_a_new_task": "load_context מתחילה משימה חדשה מכתובת ההתחלה",
+    "test_load_pops_the_frame": "load_context מוציאה את ה-frame מהמחסנית",
+    "test_save_pushes_registers": "save_context דוחפת את הרגיסטרים למחסנית",
+    "test_save_stays_inside_the_stack": "save_context לא כותבת מחוץ למחסנית",
+    "test_save_then_load_gives_back_everything": "שמירה וטעינה מחזירות בדיוק את מה שהיה",
+    "test_switch_starts_the_other_task": "context_switch מריצה את המשימה השנייה",
+    "test_switch_back_resumes": "חזרה למשימה הראשונה ממשיכה מאיפה שעצרה"
+  },
+  "hints": [
+    "בכל פונקציה יש שלושה חלקים: למצוא את ה-frame, להעתיק את `r[0]` עד `r[3]` ואת `pc`, ולעדכן `sp`. ב-`task_init` ה-frame נמצא ב-`(frame_t *)(stack + words) - 1`, וב-`save_context` ב-`(frame_t *)CPU->sp - 1`. ב-`load_context` ה-frame הוא `(frame_t *)task->sp`.",
+    "ב-`task_init` וב-`save_context`, בסוף כותבים `task->sp = (uint32_t *)frame;`. ב-`load_context`, אחרי ההעתקה למעבד, מעלים את המחסנית מעל ה-frame: `CPU->sp = (uint32_t *)(frame + 1);`. `context_switch` היא שתי קריאות: קודם `save_context(from)`, ואז `load_context(to)`.",
+    "```c\nvoid save_context(tcb_t *task)\n{\n    frame_t *frame = (frame_t *)CPU->sp - 1;\n    for (int i = 0; i < 4; i++)\n        frame->r[i] = CPU->r[i];\n    frame->pc = CPU->pc;\n    task->sp = (uint32_t *)frame;\n}\n```\n\n`load_context` היא תמונת ראי: מעתיקים מה-frame אל `CPU`, ובסוף מעדכנים את `CPU->sp`."
+  ]
+}

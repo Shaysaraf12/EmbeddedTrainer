@@ -31,20 +31,28 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
         var work = Directory.CreateTempSubdirectory("embedded-trainer-").FullName;
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(work, "student.c"), code);
-            foreach (var file in Directory.GetFiles(lesson.Folder, "*.h").Append(Path.Combine(lesson.Folder, "tests.c")))
+            var cpp = lesson.Meta.IsCpp;
+            await File.WriteAllTextAsync(Path.Combine(work, lesson.Meta.StudentFile), code);
+            var testsFile = cpp ? "tests.cpp" : "tests.c";
+            foreach (var file in Directory.GetFiles(lesson.Folder, "*.h").Concat(Directory.GetFiles(lesson.Folder, "*.hpp"))
+                         .Append(Path.Combine(lesson.Folder, testsFile)))
                 File.Copy(file, Path.Combine(work, Path.GetFileName(file)));
 
             // A compiler shipped with the app wins over the one on PATH.
-            var bundled = Path.Combine(env.ContentRootPath, "tools", "w64devkit", "bin", "gcc.exe");
-            var gcc = File.Exists(bundled) ? bundled : "gcc";
+            var name = cpp ? "g++" : "gcc";
+            var bundled = Path.Combine(env.ContentRootPath, "tools", "w64devkit", "bin", name + ".exe");
+            var compiler = File.Exists(bundled) ? bundled : name;
             var exe = Path.Combine(work, "task.exe");
+
+            // C++ tests include student.cpp themselves, so they can use the learner's classes directly.
+            string[] args = cpp
+                ? ["-std=c++17", "-Wall", "-static", "-I", unity, "tests.cpp", "-x", "c++", Path.Combine(unity, "unity.c"), "-o", exe]
+                : ["-std=c11", "-Wall", "-static", "-I", unity, "student.c", "tests.c", Path.Combine(unity, "unity.c"), "-o", exe];
 
             ProcessResult build;
             try
             {
-                build = await Execute(gcc, work, CompileLimit, "-std=c11", "-Wall", "-static", "-I", unity,
-                    "student.c", "tests.c", Path.Combine(unity, "unity.c"), "-o", exe);
+                build = await Execute(compiler, work, CompileLimit, args);
             }
             catch (Win32Exception)
             {
@@ -116,7 +124,7 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
     private static string Format(string hex) =>
         hex.Length == 2 ? "0b" + Convert.ToString(Convert.ToByte(hex, 16), 2).PadLeft(8, '0') : "0x" + hex;
 
-    [GeneratedRegex(@"^tests\.c:\d+:(\w+):(PASS|FAIL)(?:: ?(.*))?$")]
+    [GeneratedRegex(@"^tests\.c(?:pp)?:\d+:(\w+):(PASS|FAIL)(?:: ?(.*))?$")]
     private static partial Regex TestLine();
 
     [GeneratedRegex(@"Expected 0x([0-9A-Fa-f]{2,8}) Was 0x([0-9A-Fa-f]{2,8})\b")]

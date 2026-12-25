@@ -1,0 +1,10 @@
+{
+  "title": "signed מול unsigned",
+  "short": "unsigned",
+  "register": "",
+  "tests": {},
+  "hints": [],
+  "kind": "quiz",
+  "language": "cpp",
+  "board": false
+}

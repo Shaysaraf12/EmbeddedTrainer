@@ -9,29 +9,29 @@
 <header class="top">
     <a class="brand" href="/"><img src="favicon.svg" alt="" width="34" height="34" /><span>ביט אחר ביט</span></a>
     <a class="back" href="/">כל המסלולים</a>
-    <ol class="track" aria-label="מסלול הלימוד">
-        @for (var i = 0; i < Store.Lessons.Count; i++)
+    <ol class="track @(Track.Lessons.Count + Track.Upcoming.Length > 9 ? "many" : "")" aria-label="מסלול הלימוד">
+        @for (var i = 0; i < Track.Lessons.Count; i++)
         {
-            var lesson = Store.Lessons[i];
+            var lesson = Track.Lessons[i];
             var state = StateOf(lesson);
             <li class="@(lesson == Current ? "current" : "") @state">
-                <a href="@($"lesson/{lesson.Id}")" aria-current="@(lesson == Current ? "step" : null)">
+                <a href="@($"lesson/{lesson.Id}")" aria-current="@(lesson == Current ? "step" : null)" title="@lesson.Meta.Title">
                     <span class="node">@(state == "done" ? "✓" : (i + 1).ToString())</span>
                     <span class="name">@lesson.Meta.Short</span>
                 </a>
             </li>
         }
-        @for (var i = 0; i < LessonStore.Upcoming.Length; i++)
+        @for (var i = 0; i < Track.Upcoming.Length; i++)
         {
             <li class="soon" title="בקרוב">
-                <span class="node">@(Store.Lessons.Count + i + 1)</span>
-                <span class="name">@LessonStore.Upcoming[i]</span>
+                <span class="node">@(Track.Lessons.Count + i + 1)</span>
+                <span class="name">@Track.Upcoming[i]</span>
             </li>
         }
     </ol>
 </header>
 
-<main>
+<main class="@(Current.Meta.IsQuiz ? "quiz-only" : "")">
     <article class="lesson">
         <h1>@Current.Meta.Title</h1>
         @if (_progress.SolutionSeen)
@@ -43,7 +43,7 @@
             {
                 if (part.Quiz is { } quiz)
                 {
-                    <QuizBox Item="quiz" />
+                    <QuizBox Item="quiz" OnAnswered="right => QuizAnswered(quiz, right)" />
                 }
                 else
                 {
@@ -52,6 +52,25 @@
             }
         </div>
 
+        @if (Current.Meta.IsQuiz)
+        {
+            @if (_progress.Passed)
+            {
+                <section class="quiz-done" aria-live="polite">
+                    <h2>כל הכבוד!</h2>
+                    @if (Next is { } next)
+                    {
+                        <p><a class="next" href="@($"lesson/{next.Id}")">לשאלה הבאה: @next.Meta.Title</a></p>
+                    }
+                    else
+                    {
+                        <p>@(Track.Upcoming.Length > 0 ? "סיימתם את כל המשימות שמוכנות כרגע. הבאות בדרך." : "סיימתם את כל המשימות במסלול!")</p>
+                    }
+                </section>
+            }
+        }
+        else
+        {
         <section class="help">
             <h2>נתקעתם?</h2>
             @for (var i = 0; i < _progress.HintsShown; i++)
@@ -88,14 +107,17 @@
                 </div>
             }
         </section>
+        }
     </article>
 
+    @if (!Current.Meta.IsQuiz)
+    {
     <div class="bench">
         <section class="editor-card" aria-label="עורך הקוד">
             <div class="bar">
                 <div class="files" role="tablist" aria-label="קבצים" dir="ltr">
                     <button type="button" role="tab" class="@(_file is null ? "active" : "")" aria-selected="@(_file is null ? "true" : "false")"
-                            @onclick="() => ShowFile(null)">student.c</button>
+                            @onclick="() => ShowFile(null)">@Current.Meta.StudentFile</button>
                     @foreach (var header in Current.Headers)
                     {
                         <button type="button" role="tab" class="@(_file == header ? "active" : "")" aria-selected="@(_file == header ? "true" : "false")"
@@ -127,7 +149,9 @@
             </div>
         </section>
 
-        <div class="lower">
+        <div class="lower @(Current.Meta.Board ? "" : "no-board")">
+            @if (Current.Meta.Board)
+            {
             <div>
                 <Board Value="_value" Lit="_lit" Level="_level" Name="@Current.Meta.Register" Note="@_note" OnToggle="ToggleLed" />
                 @if (_result?.Waves.Count > 0)
@@ -153,6 +177,7 @@
                     <p class="board-tip">לחצו על ביט כדי להדליק לד ולראות איך ערך הרגיסטר משתנה.</p>
                 }
             </div>
+            }
 
             <section class="results" aria-label="תוצאות" aria-live="polite">
                 @if (_result is null)
@@ -180,7 +205,7 @@
                         }
                         else
                         {
-                            <p>סיימתם את כל המשימות במסלול!</p>
+                            <p>@(Track.Upcoming.Length > 0 ? "סיימתם את כל המשימות שמוכנות כרגע. הבאות בדרך." : "סיימתם את כל המשימות במסלול!")</p>
                         }
                     }
                     <ul>
@@ -214,6 +239,7 @@
             </section>
         </div>
     </div>
+    }
 </main>
 
 @code {
@@ -232,7 +258,9 @@
 
     [Parameter, EditorRequired] public Lesson Current { get; set; } = default!;
 
-    private Lesson? Next => Store.Lessons.SkipWhile(l => l != Current).Skip(1).FirstOrDefault();
+    private Track Track => Store.TrackOf(Current);
+
+    private Lesson? Next => Track.Lessons.SkipWhile(l => l != Current).Skip(1).FirstOrDefault();
 
     private string StateOf(Lesson lesson) => Progress.Get(lesson.Id).State;
 
@@ -246,7 +274,7 @@
 
     private StandaloneEditorConstructionOptions EditorOptions(StandaloneCodeEditor editor) => new()
     {
-        Language = "c",
+        Language = Current.Meta.IsCpp ? "cpp" : "c",
         Value = _progress.Code ?? Current.Starter,
         Theme = "vs-dark",
         AutomaticLayout = true,
@@ -360,6 +388,18 @@
         catch (JSException) { }
     }
 
+    // A lesson of questions is done when every question has been answered right.
+    private readonly HashSet<Quiz> _right = [];
+
+    private void QuizAnswered(Quiz quiz, bool right)
+    {
+        if (!Current.Meta.IsQuiz || !right) return;
+        _right.Add(quiz);
+        if (_progress.Passed || _right.Count < Current.Readme.Count(p => p.Quiz is not null)) return;
+        _progress.Passed = true;
+        Progress.Save();
+    }
+
     private void ShowHint()
     {
         _progress.HintsShown++;
@@ -407,7 +447,7 @@
 
     private static string? Explanation(RunStatus status) => status switch
     {
-        RunStatus.CompileError => "התחילו מהשגיאה הראשונה. המספר אחרי student.c הוא מספר השורה.",
+        RunStatus.CompileError => "התחילו מהשגיאה הראשונה. המספר אחרי שם הקובץ הוא מספר השורה.",
         RunStatus.TimedOut => "כנראה יש בקוד לולאה שלא מסתיימת.",
         RunStatus.Crashed => "בדקו גישה לזיכרון דרך מצביעים, למשל כתיבה לכתובת לא נכונה.",
         RunStatus.NoCompiler => "התקינו GCC והוסיפו אותו ל-PATH, או שימו את w64devkit בתיקייה tools.",

@@ -1,0 +1,6 @@
+{
+  "order": 2,
+  "title": "מערכות הפעלה",
+  "description": "בונים מערכת הפעלה קטנה בזמן אמת, כמו אלה שרצות על מיקרו-בקרים: משימות, תזמון, סנכרון וזיכרון. ההמשך הטבעי של מסלול האמבדד.",
+  "upcoming": ["מתזמן round-robin", "עדיפויות", "race condition ו-mutex", "priority inversion", "semaphore", "deadlock", "ניהול זיכרון"]
+}

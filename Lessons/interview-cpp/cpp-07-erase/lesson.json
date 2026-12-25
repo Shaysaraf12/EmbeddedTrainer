@@ -1,0 +1,20 @@
+{
+  "title": "erase בתוך לולאה",
+  "short": "erase",
+  "register": "",
+  "tests": {
+    "test_one_even": "זוגי אחד נמחק",
+    "test_two_evens_in_a_row": "שני זוגיים ברצף נמחקים",
+    "test_evens_at_the_start": "זוגיים בהתחלה נמחקים",
+    "test_mostly_evens": "כמעט הכול זוגי",
+    "test_no_evens": "בלי זוגיים שום דבר לא משתנה"
+  },
+  "hints": [
+    "מה קורה לאיברים שאחרי `it` כש-`erase` מוחק אותו? ומה `++it` עושה מיד אחרי זה?",
+    "אחרי `erase`, כל האיברים זזים מקום אחד אחורה, ו-`it` הישן כבר לא תקף. `erase` מחזיר iterator לאיבר שבא אחרי זה שנמחק, וצריך להמשיך משם, **בלי** `++it`.",
+    "```cpp\nfor (auto it = v.begin(); it != v.end();) {\n    if (*it % 2 == 0)\n        it = v.erase(it);\n    else\n        ++it;\n}\n```"
+  ],
+  "kind": "code",
+  "language": "cpp",
+  "board": false
+}

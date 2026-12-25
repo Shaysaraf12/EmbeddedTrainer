@@ -1,0 +1,20 @@
+{
+  "title": "היפוך רשימה מקושרת",
+  "short": "רשימה",
+  "register": "",
+  "tests": {
+    "test_reverse_three": "רשימה של 3 מתהפכת",
+    "test_reverse_five": "רשימה של 5 מתהפכת",
+    "test_reverse_one": "רשימה של צומת אחד נשארת כמו שהיא",
+    "test_reverse_empty": "רשימה ריקה מחזירה nullptr",
+    "test_old_head_is_last": "הראש הישן הופך לסוף, ו-next שלו nullptr"
+  },
+  "hints": [
+    "עוברים על הרשימה פעם אחת, ובכל צומת הופכים את החץ שלו: `next` מצביע לצומת **הקודם** במקום לבא. בשביל זה צריך לזכור את הצומת הקודם במשתנה.",
+    "שלושה מצביעים: `prev`, שמתחיל כ-`nullptr`, הצומת הנוכחי, ו-`next`. לפני שמשנים את `head->next`, שומרים אותו ב-`next`, כי אחרת מאבדים את המשך הרשימה.",
+    "```cpp\nNode* prev = nullptr;\nwhile (head) {\n    Node* next = head->next;\n    head->next = prev;\n    /* here: move prev and head one step forward */\n}\nreturn prev;\n```"
+  ],
+  "kind": "code",
+  "language": "cpp",
+  "board": false
+}

@@ -8,14 +8,14 @@
             var option = Item.Options[i];
             var state = _chosen == index ? (option.Correct ? "right" : "wrong") : "";
             <button type="button" class="@state" aria-pressed="@(_chosen == index ? "true" : "false")"
-                    @onclick="() => _chosen = index">@((MarkupString)option.Html)</button>
+                    @onclick="() => Choose(index)">@((MarkupString)option.Html)</button>
         }
     </div>
     @if (_chosen is { } chosen)
     {
         var option = Item.Options[chosen];
         <p class="quiz-feedback @(option.Correct ? "right" : "wrong")" role="status">
-            <span aria-hidden="true">@(option.Correct ? "✓" : "✕")</span>@((MarkupString)option.FeedbackHtml)
+            <span class="quiz-mark" aria-hidden="true">@(option.Correct ? "✓" : "✕")</span><span>@((MarkupString)option.FeedbackHtml)</span>
         </p>
     }
 </div>
@@ -23,5 +23,14 @@
 @code {
     [Parameter, EditorRequired] public Quiz Item { get; set; } = default!;
 
+    /// <summary>Called with true when the right answer is chosen.</summary>
+    [Parameter] public EventCallback<bool> OnAnswered { get; set; }
+
     private int? _chosen;
+
+    private Task Choose(int index)
+    {
+        _chosen = index;
+        return OnAnswered.InvokeAsync(Item.Options[index].Correct);
+    }
 }

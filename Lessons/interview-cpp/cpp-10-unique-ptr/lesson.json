@@ -1,0 +1,21 @@
+{
+  "title": "UniquePtr משלכם",
+  "short": "UniquePtr",
+  "register": "",
+  "tests": {
+    "test_destructor_deletes": "ה-destructor מוחק את האובייקט",
+    "test_empty_is_fine": "מצביע ריק לא מוחק כלום",
+    "test_move_constructor_takes_ownership": "move constructor לוקח את הבעלות ומשאיר את המקור ריק",
+    "test_move_constructor_deletes_once": "אחרי העברה האובייקט נמחק פעם אחת בלבד",
+    "test_move_assignment_frees_the_old_object": "move assignment מוחק את מה שהיה ולוקח את החדש",
+    "test_self_move_keeps_the_object": "העברה של מצביע לעצמו לא מוחקת את האובייקט"
+  },
+  "hints": [
+    "ה-destructor הוא שורה אחת. `delete` על `nullptr` לא עושה כלום, ולכן לא צריך לבדוק אם המצביע ריק.",
+    "ב-move constructor לוקחים את `other.ptr_` ושמים `nullptr` במקומו, כדי שה-destructor של `other` לא ימחק את האובייקט. ב-move assignment יש שלושה צעדים: למחוק את מה שיש לנו, לקחת את של `other`, ולרוקן את `other`.",
+    "ב-move assignment, עטפו הכול ב-`if (this != &other)`. בלי זה, `a = std::move(a)` מוחק את האובייקט, ואז לוקח לעצמו מצביע שכבר נמחק."
+  ],
+  "kind": "code",
+  "language": "cpp",
+  "board": false
+}
