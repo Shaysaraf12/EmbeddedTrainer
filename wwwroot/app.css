@@ -224,3 +224,20 @@ main.quiz-only .lesson { border-inline-end: 0; padding: 32px max(32px, calc((100
 .lower.no-board { grid-template-columns: minmax(0, 1fr); }
 /* A long track: only the current lesson shows its name, the rest show it on hover */
 .track.many li:not(.current) .name { display: none; }
+
+/* Pictures on the home cards of the other tracks */
+.art-label { fill: #c5d5cc; font: 600 17px var(--mono); }
+.art-lane { fill: var(--green-deep); }
+.art-slice { fill: #3a7a64; transition: fill .2s; }
+.art-slice.on { fill: var(--led); }
+.code-window { fill: #0b1f19; stroke: #3a7a64; stroke-width: 2; }
+.code-dot { fill: #3a7a64; }
+.code-text { fill: #e6f2ec; font: 17px var(--mono); }
+.code-text .k { fill: var(--copper-light); }
+.code-text .c { fill: #7fa898; }
+.code-text .q { fill: var(--led); font-weight: 700; }
+.art-square { fill: var(--green-deep); stroke: #3a7a64; stroke-width: 1.5; transition: fill .2s; }
+.art-square.on { fill: var(--led); stroke: var(--led); }
+.wire { stroke: #3a7a64; stroke-width: 3; }
+.art-packet { fill: #3a7a64; transition: fill .2s; }
+.art-packet.on { fill: var(--led); }

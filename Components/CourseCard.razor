@@ -8,7 +8,21 @@
         <p>סיימתם @Done מתוך @Track.Lessons.Count המשימות שמוכנות.</p>
         <a class="start" href="@($"lesson/{_next.Id}")">@StartText</a>
     </div>
-    <Board Lit="_lit" LedsOnly="true" />
+    @switch (Track.Art)
+    {
+        case "scheduler":
+            <SchedulerArt Done="Done" Total="Track.Lessons.Count + Track.Upcoming.Length" />
+            break;
+        case "network":
+            <NetworkArt Done="Done" Total="Track.Lessons.Count + Track.Upcoming.Length" />
+            break;
+        case "code":
+            <CodeArt Done="Done" Total="Track.Lessons.Count + Track.Upcoming.Length" />
+            break;
+        default:
+            <Board Lit="_lit" LedsOnly="true" />
+            break;
+    }
     <details class="plan-box">
         <summary>המשימות במסלול</summary>
         <ol class="plan">

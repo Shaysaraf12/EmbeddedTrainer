@@ -1,0 +1,33 @@
+@* The operating-systems card: three tasks taking turns on one CPU. Each finished lesson lights one time slot. *@
+<section class="board art" aria-label="@($"סיימתם {Done} מתוך {Total} משימות")">
+    <svg viewBox="0 0 640 200" direction="ltr" aria-hidden="true">
+        @for (var row = 0; row < 3; row++)
+        {
+            var y = 22 + row * 44;
+            <g class="art-label"><text x="20" y="@(y + 21)">@($"Task {(char)('A' + row)}")</text></g>
+            <rect class="art-lane" x="110" y="@y" width="500" height="30" rx="4" />
+        }
+        @for (var slot = 0; slot < Slots; slot++)
+        {
+            var row = Order[slot % Order.Length];
+            var x = 112 + slot * (496.0 / Slots);
+            <rect class="art-slice @(slot < Lit ? "on" : "")" x="@F(x)" y="@(24 + row * 44)" width="@F(496.0 / Slots - 4)" height="26" rx="3" />
+        }
+        <rect class="chip" x="250" y="158" width="140" height="34" rx="4" />
+        <g class="chip-text"><text x="320" y="181" text-anchor="middle">CPU</text></g>
+    </svg>
+</section>
+
+@code {
+    [Parameter] public int Done { get; set; }
+    [Parameter] public int Total { get; set; } = 8;
+
+    private const int Slots = 8;
+
+    // Which task runs in each time slot: round robin, A B C A B C ...
+    private static readonly int[] Order = [0, 1, 2];
+
+    private int Lit => Total == 0 ? 0 : Done * Slots / Total;
+
+    private static string F(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}

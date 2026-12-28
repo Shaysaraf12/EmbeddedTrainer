@@ -1,0 +1,24 @@
+{
+  "title": "flow control ו-congestion control",
+  "short": "congestion",
+  "register": "",
+  "tests": {
+    "starts_at_1": "החלון מתחיל ב-1",
+    "slow_start_doubles_every_rtt": "slow start מכפיל את החלון בכל RTT",
+    "stops_doubling_at_ssthresh": "ההכפלה נעצרת ב-ssthresh",
+    "avoidance_adds_1_per_rtt": "congestion avoidance מוסיף 1 בכל RTT",
+    "avoidance_waits_for_a_full_window": "ב-congestion avoidance מחכים ל-ACKs על חלון שלם",
+    "triple_dup_halves": "3 ACKs כפולים מורידים לחצי",
+    "timeout_back_to_1": "timeout מחזיר את החלון ל-1",
+    "ssthresh_at_least_2": "ssthresh לא יורד מתחת ל-2",
+    "slow_start_again_after_timeout": "אחרי timeout מתחילים slow start מחדש"
+  },
+  "hints": [
+    "ב-`on_ack` יש שני מצבים. אם `self.cwnd < self.ssthresh`, זה slow start: מוסיפים 1 וזהו. אחרת זה congestion avoidance: מגדילים את `self.acked`, וכשהוא מגיע ל-`self.cwnd`, מוסיפים 1 ל-`cwnd` ומאפסים את `acked`.",
+    "ב-`on_triple_dup_ack` וב-`on_timeout` השורה הראשונה זהה: `self.ssthresh = max(self.cwnd // 2, 2)`. ההבדל הוא רק ב-`cwnd`: ‏`ssthresh` אחרי duplicate ACKs, ו-1 אחרי timeout.",
+    "אל תשכחו לאפס את `self.acked` גם אחרי אובדן, כדי שהספירה לחלון הבא תתחיל מאפס."
+  ],
+  "kind": "code",
+  "language": "python",
+  "board": false
+}

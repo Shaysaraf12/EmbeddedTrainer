@@ -1,0 +1,26 @@
+{
+  "title": "אובדן ושליחה חוזרת",
+  "short": "retransmit",
+  "register": "",
+  "tests": {
+    "in_flight_counts_bytes": "in_flight סופרת את הבתים שבאוויר",
+    "ack_removes_what_it_covers": "ACK מוציא את כל החבילות שהוא מכסה",
+    "ack_in_the_middle_of_a_segment": "חבילה שאושרה רק בחלקה נשארת",
+    "third_duplicate_ack_retransmits": "ה-ACK הכפול השלישי שולח שוב",
+    "only_once_per_loss": "שליחה חוזרת אחת לכל אובדן",
+    "new_ack_starts_counting_again": "ACK חדש מאפס את הספירה",
+    "timeout_retransmits_oldest": "timeout שולח שוב את הוותיקה ביותר",
+    "timeout_doubles_rto": "כל timeout מכפיל את ה-RTO",
+    "rto_has_a_limit": "ל-RTO יש גבול עליון",
+    "new_ack_resets_rto": "ACK חדש מחזיר את ה-RTO להתחלה",
+    "nothing_to_retransmit": "בלי חבילות באוויר, timeout לא שולח כלום"
+  },
+  "hints": [
+    "`send` מוסיפה לרשימה, ו-`in_flight` מחברת את האורכים. ב-`on_ack`, ACK חדש מוציא מהרשימה כל חבילה ש-`seq + length <= ack`, כלומר נגמרת לפני ה-ACK או בדיוק בו.",
+    "ACK כפול הוא ACK ששווה ל-`self.last_ack`, כשעוד יש חבילות באוויר. אז מגדילים את `dup_acks`, ומחזירים את ה-seq של החבילה הראשונה ברשימה רק כש-`dup_acks == 3`. ACK חדש: מעדכנים את `last_ack`, מאפסים את `dup_acks` ומחזירים את ה-RTO ל-`base_rto`.",
+    "ב-`on_timeout`: אם הרשימה ריקה, `return None`. אחרת `self.rto = min(self.rto * 2, 60.0)`, ומחזירים `self.unacked[0][0]`."
+  ],
+  "kind": "code",
+  "language": "python",
+  "board": false
+}

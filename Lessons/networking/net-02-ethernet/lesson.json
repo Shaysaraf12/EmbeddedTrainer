@@ -1,0 +1,26 @@
+{
+  "title": "כותרת Ethernet ו-byte order",
+  "short": "Ethernet",
+  "register": "",
+  "tests": {
+    "test_broadcast": "frame לכולם מזוהה כ-broadcast",
+    "test_not_broadcast": "frame רגיל הוא לא broadcast",
+    "test_one_byte_short_of_broadcast": "כתובת שרק בית אחד בה שונה היא לא broadcast",
+    "test_type_ipv4": "EtherType של IPv4",
+    "test_type_arp": "EtherType של ARP",
+    "test_type_ipv6": "EtherType של IPv6",
+    "test_type_after_vlan_tag": "עם תג VLAN מוחזר ה-EtherType שאחרי התג",
+    "test_offset_plain": "בלי VLAN הנתונים מתחילים בבית 14",
+    "test_offset_vlan": "עם VLAN הנתונים מתחילים בבית 18",
+    "test_vlan_id": "מספר ה-VLAN בלי ביטי העדיפות",
+    "test_no_vlan": "בלי תג VLAN מוחזר מינוס 1"
+  },
+  "hints": [
+    "כדאי לכתוב קודם פונקציית עזר שקוראת מספר של שני בתים מהרשת: `(p[0] << 8) | p[1]`. כל השאר משתמש בה.",
+    "ב-`eth_type`, `eth_payload_offset` ו-`eth_vlan_id` בודקים קודם אם בבתים 12 ו-13 יש `0x8100`. אם כן, יש תג VLAN, וכל מה שאחריו זז 4 בתים.",
+    "מספר ה-VLAN: `read16(frame + 14) & 0x0FFF`. broadcast: לולאה על 6 הבתים הראשונים, ואם אחד מהם לא `0xFF` מחזירים 0."
+  ],
+  "kind": "code",
+  "language": "c",
+  "board": false
+}

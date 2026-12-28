@@ -1,0 +1,26 @@
+{
+  "title": "subnetting ו-longest prefix match",
+  "short": "subnets",
+  "register": "",
+  "tests": {
+    "ip_to_number": "כתובת הופכת למספר",
+    "number_to_ip": "מספר הופך לכתובת",
+    "round_trip": "הלוך וחזור מחזיר את אותה כתובת",
+    "inside_subnet": "כתובת בתוך הרשת",
+    "outside_subnet": "כתובת מחוץ לרשת",
+    "odd_prefix": "prefix שלא מתחלק ב-8",
+    "prefix_32_is_one_address": "/32 הוא כתובת אחת בלבד",
+    "prefix_0_is_everything": "/0 מכיל כל כתובת",
+    "most_specific_wins": "ה-prefix הארוך ביותר מנצח",
+    "default_route": "בלי התאמה אחרת הולכים ל-default",
+    "no_route": "בלי שום התאמה מוחזר None"
+  },
+  "hints": [
+    "`ip_to_int`: מפרקים עם `text.split('.')`, ובכל חלק מזיזים את המספר 8 ביטים שמאלה ומוסיפים את החלק. `int_to_ip`: ההפך, `(number >> 24) & 0xFF` וכן הלאה, ומחברים עם `'.'.join`.",
+    "ה-mask של prefix באורך `p`: `(0xFFFFFFFF << (32 - p)) & 0xFFFFFFFF`. ב-Python מספרים לא גולשים, ולכן ה-`& 0xFFFFFFFF` חשוב: הוא חותך את מה שמעל 32 ביט. כתובת ברשת אם `ip & mask == network & mask`.",
+    "ב-`longest_prefix_match` עוברים על כל השורות, ושומרים את התחנה של השורה המתאימה עם ה-prefix הכי ארוך עד עכשיו. מתחילים מ-`best_prefix = -1`, כדי ש-`/0` יוכל לנצח."
+  ],
+  "kind": "code",
+  "language": "python",
+  "board": false
+}

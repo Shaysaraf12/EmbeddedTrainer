@@ -31,6 +31,9 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
         var work = Directory.CreateTempSubdirectory("embedded-trainer-").FullName;
         try
         {
+            if (lesson.Meta.IsPython)
+                return await RunPython(lesson, code, work);
+
             var cpp = lesson.Meta.IsCpp;
             await File.WriteAllTextAsync(Path.Combine(work, lesson.Meta.StudentFile), code);
             var testsFile = cpp ? "tests.cpp" : "tests.c";
@@ -83,6 +86,37 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
 
     private const int WaveLimit = 400;
 
+    // Python has no compile step: run the tests, and treat an error before any test ran
+    // (a syntax error, a bad import) the way a compile error is treated.
+    private async Task<RunResult> RunPython(Lesson lesson, string code, string work)
+    {
+        await File.WriteAllTextAsync(Path.Combine(work, "student.py"), code);
+        File.Copy(Path.Combine(lesson.Folder, "tests.py"), Path.Combine(work, "tests.py"));
+        File.Copy(Path.Combine(env.ContentRootPath, "tools", "pycheck", "check.py"), Path.Combine(work, "check.py"));
+
+        ProcessResult run;
+        try
+        {
+            run = await Execute("python", work, RunLimit, "-B", "-E", "-s", "-X", "utf8", "tests.py");
+        }
+        catch (Win32Exception)
+        {
+            return new RunResult(RunStatus.NoCompiler, [], [], [], "");
+        }
+
+        var (tests, steps, waves) = Parse(run.Output);
+        if (run.TimedOut)
+            return new RunResult(RunStatus.TimedOut, tests, steps, waves, "");
+        if (tests.Count == 0)
+            return new RunResult(run.Error.Contains("Error") ? RunStatus.CompileError : RunStatus.Crashed, [], [], [], LastLines(run.Error, 12));
+        var status = run.ExitCode == 0 && tests.All(t => t.Passed) ? RunStatus.Passed : RunStatus.Failed;
+        return new RunResult(status, tests, steps, waves, LastLines(run.Error, 12));
+    }
+
+    // A Python error ends with the useful part: the file, the line and the message.
+    private static string LastLines(string text, int count) =>
+        string.Join('\n', text.TrimEnd().Split('\n').TakeLast(count));
+
     private static (List<TestResult>, List<BoardStep>, List<Wave>) Parse(string output)
     {
         var tests = new List<TestResult>();
@@ -124,7 +158,7 @@ public partial class CodeRunner(IWebHostEnvironment env, ILogger<CodeRunner> log
     private static string Format(string hex) =>
         hex.Length == 2 ? "0b" + Convert.ToString(Convert.ToByte(hex, 16), 2).PadLeft(8, '0') : "0x" + hex;
 
-    [GeneratedRegex(@"^tests\.c(?:pp)?:\d+:(\w+):(PASS|FAIL)(?:: ?(.*))?$")]
+    [GeneratedRegex(@"^tests\.(?:c|cpp|py):\d+:(\w+):(PASS|FAIL)(?:: ?(.*))?$")]
     private static partial Regex TestLine();
 
     [GeneratedRegex(@"Expected 0x([0-9A-Fa-f]{2,8}) Was 0x([0-9A-Fa-f]{2,8})\b")]

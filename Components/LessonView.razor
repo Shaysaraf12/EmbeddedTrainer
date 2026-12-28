@@ -192,8 +192,8 @@
                 }
                 else
                 {
-                    <h2 class="@(_result.Status == RunStatus.Passed ? "good" : "bad")">@Headline(_result)</h2>
-                    @if (Explanation(_result.Status) is { } text)
+                    <h2 class="@(_result.Status == RunStatus.Passed ? "good" : "bad")">@Headline(_result, Current.Meta.IsPython)</h2>
+                    @if (Explanation(_result.Status, Current.Meta.IsPython) is { } text)
                     {
                         <p>@text</p>
                     }
@@ -232,7 +232,7 @@
                     </ul>
                     @if (_result.Compiler.Length > 0)
                     {
-                        <h3>הודעות הקומפיילר</h3>
+                        <h3>@(Current.Meta.IsPython ? "הודעות של Python" : "הודעות הקומפיילר")</h3>
                         <pre class="compiler" dir="ltr" tabindex="0">@_result.Compiler</pre>
                     }
                 }
@@ -274,7 +274,7 @@
 
     private StandaloneEditorConstructionOptions EditorOptions(StandaloneCodeEditor editor) => new()
     {
-        Language = Current.Meta.IsCpp ? "cpp" : "c",
+        Language = Current.Meta.IsCpp ? "cpp" : Current.Meta.IsPython ? "python" : "c",
         Value = _progress.Code ?? Current.Starter,
         Theme = "vs-dark",
         AutomaticLayout = true,
@@ -435,19 +435,21 @@
         await _editor!.SetValue(Current.Starter);
     }
 
-    private static string Headline(RunResult result) => result.Status switch
+    private static string Headline(RunResult result, bool python) => result.Status switch
     {
         RunStatus.Passed => "כל הבדיקות עברו!",
         RunStatus.Failed => $"עברו {result.Tests.Count(t => t.Passed)} מתוך {result.Tests.Count} בדיקות",
-        RunStatus.CompileError => "הקוד לא התקמפל",
+        RunStatus.CompileError => python ? "יש בקוד שגיאה שעצרה את Python" : "הקוד לא התקמפל",
         RunStatus.TimedOut => "ההרצה נעצרה אחרי 5 שניות",
         RunStatus.Crashed => "התוכנית נעצרה באמצע",
-        _ => "לא נמצא קומפיילר",
+        _ => python ? "לא נמצא Python" : "לא נמצא קומפיילר",
     };
 
-    private static string? Explanation(RunStatus status) => status switch
+    private static string? Explanation(RunStatus status, bool python) => status switch
     {
+        RunStatus.CompileError when python => "התחילו מהשורה האחרונה בהודעה. מספר השורה מופיע אחרי student.py.",
         RunStatus.CompileError => "התחילו מהשגיאה הראשונה. המספר אחרי שם הקובץ הוא מספר השורה.",
+        RunStatus.NoCompiler when python => "התקינו Python 3 והוסיפו אותו ל-PATH.",
         RunStatus.TimedOut => "כנראה יש בקוד לולאה שלא מסתיימת.",
         RunStatus.Crashed => "בדקו גישה לזיכרון דרך מצביעים, למשל כתיבה לכתובת לא נכונה.",
         RunStatus.NoCompiler => "התקינו GCC והוסיפו אותו ל-PATH, או שימו את w64devkit בתיקייה tools.",

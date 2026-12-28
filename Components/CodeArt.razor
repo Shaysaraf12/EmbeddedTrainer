@@ -1,0 +1,28 @@
+@* The C++ card: a small code window, and one square per question that fills in when it is done. *@
+<section class="board art" aria-label="@($"סיימתם {Done} מתוך {Total} שאלות")">
+    <svg viewBox="0 0 640 200" direction="ltr" aria-hidden="true">
+        <rect class="code-window" x="70" y="12" width="500" height="132" rx="8" />
+        <circle class="code-dot" cx="92" cy="30" r="5" />
+        <circle class="code-dot" cx="110" cy="30" r="5" />
+        <circle class="code-dot" cx="128" cy="30" r="5" />
+        <g class="code-text">
+            <text x="92" y="62"><tspan class="k">struct</tspan> Dog : Animal { ... };</text>
+            <text x="92" y="86"><tspan class="k">void</tspan> speak(Animal a);</text>
+            <text x="92" y="110">speak(Dog{});  <tspan class="c">// what does it print?</tspan></text>
+            <text x="92" y="132"><tspan class="q">?</tspan></text>
+        </g>
+        @for (var i = 0; i < Total; i++)
+        {
+            var size = Math.Min(28.0, 460.0 / Math.Max(Total, 1) - 6);
+            var x = 320 - Total * (size + 6) / 2 + i * (size + 6) + 3;
+            <rect class="art-square @(i < Done ? "on" : "")" x="@F(x)" y="162" width="@F(size)" height="@F(size)" rx="4" />
+        }
+    </svg>
+</section>
+
+@code {
+    [Parameter] public int Done { get; set; }
+    [Parameter] public int Total { get; set; } = 14;
+
+    private static string F(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}

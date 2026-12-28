@@ -1,0 +1,24 @@
+{
+  "title": "בתוך כרטיס הרשת: טבעת RX",
+  "short": "NIC ring",
+  "register": "",
+  "tests": {
+    "test_init_gives_all_to_nic": "rx_init נותנת את כל ה-descriptors לכרטיס",
+    "test_init_rings_doorbell": "rx_init כותבת ל-RX_TAIL את האחרון",
+    "test_nothing_to_collect": "בלי חבילות לא נאסף כלום",
+    "test_one_packet": "חבילה אחת מגיעה ל-deliver עם האורך הנכון",
+    "test_keeps_order": "החבילות נאספות לפי הסדר",
+    "test_respects_budget": "לא נאספות יותר חבילות מה-budget",
+    "test_gives_descriptor_back": "ה-descriptor חוזר לכרטיס, ו-RX_TAIL מתעדכן",
+    "test_wraps_around_the_ring": "הטבעת מסתובבת בלי לאבד חבילות",
+    "test_full_ring_drops_until_driver_catches_up": "בטבעת מלאה הכרטיס זורק, ואחרי איסוף יש שוב מקום"
+  },
+  "hints": [
+    "`rx_init` היא לולאה שמדליקה `DESC_OWN` בכל `status`, ועוד שתי שורות: `head = 0` ו-`RX_TAIL = RING_SIZE - 1`.",
+    "ב-`rx_poll`: לולאת `while` עם שני תנאים: `done < budget`, ו-`DESC_OWN` כבוי ב-`rx_ring[head].status`. בתוך הלולאה: `deliver` עם `buf` ו-`length`, להדליק שוב את `DESC_OWN`, לכתוב את `head` ל-`RX_TAIL`, ולהתקדם.",
+    "ההתקדמות היא `head = (head + 1) % RING_SIZE`, כמו ב-ring buffer של משימת ה-UART. החזירו את `done` בסוף."
+  ],
+  "kind": "code",
+  "language": "c",
+  "board": false
+}

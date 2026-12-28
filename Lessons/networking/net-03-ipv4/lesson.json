@@ -1,0 +1,26 @@
+{
+  "title": "כותרת IPv4 ו-checksum",
+  "short": "IPv4",
+  "register": "",
+  "tests": {
+    "test_checksum_of_header": "ה-checksum של כותרת אמיתית",
+    "test_checksum_with_carries": "ה-checksum מחזיר גלישות לתחתית",
+    "test_checksum_over_good_header_is_0": "על כותרת תקינה, כולל ה-checksum, יוצא 0",
+    "test_header_len_20": "אורך כותרת בלי אופציות",
+    "test_header_len_with_options": "אורך כותרת עם אופציות",
+    "test_valid": "כותרת תקינה מזוהה כתקינה",
+    "test_corrupted_byte": "בית ששונה בלי לעדכן את ה-checksum נתפס",
+    "test_wrong_version": "גרסה שהיא לא 4 נדחית",
+    "test_ihl_too_small": "IHL קטן מ-5 נדחה",
+    "test_header_longer_than_packet": "כותרת ארוכה מהחבילה נדחית",
+    "test_source_address": "כתובת המקור כמספר של 32 ביט"
+  },
+  "hints": [
+    "ב-`ip_checksum` הסכום הוא `uint32_t`, כדי שיהיה מקום לגלישות. בלולאה מחברים את `(data[i] << 8) | data[i + 1]` בקפיצות של 2.",
+    "אחרי הלולאה: `while (sum >> 16) sum = (sum & 0xFFFF) + (sum >> 16);`, ואז מחזירים `~sum` כ-`uint16_t`. ב-`ipv4_valid` בודקים לפי הסדר: `len` לפחות 20, הגרסה ב-4 הביטים העליונים של הבית הראשון, האורך של הכותרת, ובסוף ה-checksum.",
+    "כותרת תקינה אם `ip_checksum(hdr, ipv4_header_len(hdr)) == 0`, כלומר מחשבים על הכותרת כולל שדה ה-checksum עצמו. בכתובת: 4 בתים, הגבוה קודם, כל אחד מוזז ב-24, 16, 8 ו-0."
+  ],
+  "kind": "code",
+  "language": "c",
+  "board": false
+}

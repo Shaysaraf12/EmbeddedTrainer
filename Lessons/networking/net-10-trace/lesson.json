@@ -1,0 +1,25 @@
+{
+  "title": "לקרוא trace",
+  "short": "trace",
+  "register": "",
+  "tests": {
+    "parse_data_segment": "parse קוראת חבילת נתונים",
+    "parse_pure_ack": "parse קוראת ACK בלבד",
+    "parse_syn": "parse קוראת SYN",
+    "no_retransmissions_in_a_clean_trace": "בהקלטה תקינה אין retransmissions",
+    "finds_the_retransmission": "מוצאת את החבילה שנשלחה שוב",
+    "same_seq_from_the_other_side_is_not_a_retransmission": "אותו seq מהצד השני הוא לא retransmission",
+    "counts_dup_acks": "סופרת ACKs כפולים",
+    "acks_from_two_sides_are_not_duplicates": "ACKs משני הצדדים הם לא כפולים",
+    "finds_the_reset": "מוצאת את הזמן של ה-RST הראשון",
+    "no_reset": "בלי RST מוחזר None"
+  },
+  "hints": [
+    "ב-`parse`: `line.split(': ', 1)` מפריד בין החלק עם הזמן והכתובות לבין השדות. את החלק הראשון מפרקים עם `split()`. את השני מפרקים לפי `', '`, וכל שדה לפי הרווח הראשון, למשל `'seq 1001:1101'` לשם וערך.",
+    "ב-`seq` לוקחים רק את מה שלפני ה-`:`, ובדגלים מורידים את הסוגריים עם `strip('[]')`. שדה שלא מופיע הוא `None`. ב-`retransmissions` שומרים `set` של זוגות `(src, seq)` של חבילות נתונים שכבר נראו.",
+    "ב-`dup_acks` שומרים מילון: לכל מקור, ה-ack של ה-ACK בלבד האחרון ממנו. כל ACK בלבד שה-ack שלו שווה לשמור מוסיף 1. ב-`first_reset`: הראשונה שיש `'R'` בדגלים שלה."
+  ],
+  "kind": "code",
+  "language": "python",
+  "board": false
+}

@@ -12,8 +12,9 @@ public record LessonMeta(string Title, string Short, string Register, Dictionary
     Wave[]? Waves = null, string Language = "c", string Kind = "code", bool Board = true)
 {
     public bool IsCpp => Language == "cpp";
+    public bool IsPython => Language == "python";
     public bool IsQuiz => Kind == "quiz";
-    public string StudentFile => IsCpp ? "student.cpp" : "student.c";
+    public string StudentFile => IsCpp ? "student.cpp" : IsPython ? "student.py" : "student.c";
 }
 
 public record Lesson(string Id, string Folder, LessonMeta Meta, IReadOnlyList<ReadmePart> Readme, string[] HintsHtml,
@@ -30,9 +31,10 @@ public record Quiz(string QuestionHtml, IReadOnlyList<QuizOption> Options);
 public record QuizOption(string Html, bool Correct, string FeedbackHtml);
 
 /// <summary>A track is a folder under Lessons/ with a track.json and one folder per lesson.</summary>
-public record Track(string Id, string Title, string Description, IReadOnlyList<Lesson> Lessons, string[] Upcoming);
+/// <summary>Art is the picture on the home card: "board", "scheduler" or "code".</summary>
+public record Track(string Id, string Title, string Description, IReadOnlyList<Lesson> Lessons, string[] Upcoming, string Art = "board");
 
-public record TrackMeta(int Order, string Title, string Description, string[] Upcoming);
+public record TrackMeta(int Order, string Title, string Description, string[] Upcoming, string Art = "board");
 
 /// <summary>A longer explanation on its own page, linked from the lesson as lesson/{id}/more/{name}.</summary>
 public record ExtraPage(string Title, string Html);
@@ -63,7 +65,7 @@ public partial class LessonStore
     {
         var meta = JsonSerializer.Deserialize<TrackMeta>(File.ReadAllText(Path.Combine(folder, "track.json")), Json)!;
         var lessons = Directory.GetDirectories(folder).Order().Select(Load).ToList();
-        return (meta.Order, new Track(Path.GetFileName(folder), meta.Title, meta.Description, lessons, meta.Upcoming));
+        return (meta.Order, new Track(Path.GetFileName(folder), meta.Title, meta.Description, lessons, meta.Upcoming, meta.Art));
     }
 
     private static Lesson Load(string folder)

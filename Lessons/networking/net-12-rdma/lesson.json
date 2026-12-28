@@ -1,0 +1,10 @@
+{
+  "title": "RDMA ו-RoCE",
+  "short": "RDMA",
+  "register": "",
+  "tests": {},
+  "hints": [],
+  "kind": "quiz",
+  "language": "c",
+  "board": false
+}

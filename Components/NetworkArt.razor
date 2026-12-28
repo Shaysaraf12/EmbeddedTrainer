@@ -1,0 +1,24 @@
+@* The networking card: two hosts and the packets between them. Each finished lesson lights one packet. *@
+<section class="board art" aria-label="@($"סיימתם {Done} מתוך {Total} משימות")">
+    <svg viewBox="0 0 640 200" direction="ltr" aria-hidden="true">
+        <rect class="chip" x="20" y="62" width="110" height="64" rx="6" />
+        <g class="chip-text"><text x="75" y="101" text-anchor="middle">Host</text></g>
+        <rect class="chip" x="510" y="62" width="110" height="64" rx="6" />
+        <g class="chip-text"><text x="565" y="101" text-anchor="middle">NIC</text></g>
+        <line class="wire" x1="130" y1="94" x2="510" y2="94" />
+        @for (var i = 0; i < Total; i++)
+        {
+            var width = 340.0 / Math.Max(Total, 1);
+            var x = 150 + i * width;
+            <rect class="art-packet @(i < Done ? "on" : "")" x="@F(x)" y="82" width="@F(width - 5)" height="24" rx="3" />
+        }
+        <g class="art-label"><text x="320" y="160" text-anchor="middle">Ethernet · IP · TCP · RDMA</text></g>
+    </svg>
+</section>
+
+@code {
+    [Parameter] public int Done { get; set; }
+    [Parameter] public int Total { get; set; } = 13;
+
+    private static string F(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}

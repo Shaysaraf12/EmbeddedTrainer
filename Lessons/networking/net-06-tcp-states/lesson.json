@@ -1,0 +1,27 @@
+{
+  "title": "TCP: לחיצת יד ומצבי חיבור",
+  "short": "TCP states",
+  "register": "",
+  "tests": {
+    "test_client_handshake": "הלקוח: SYN ואז SYN+ACK מביאים ל-ESTABLISHED",
+    "test_server_handshake": "השרת: LISTEN, ‏SYN ואז ACK מביאים ל-ESTABLISHED",
+    "test_client_waits_for_syn_ack": "אחרי SYN הלקוח מחכה ב-SYN_SENT",
+    "test_active_close": "הצד שסוגר ראשון מגיע ל-TIME_WAIT",
+    "test_time_wait_ends": "TIME_WAIT נגמר אחרי timeout",
+    "test_passive_close": "הצד שסוגר שני מגיע ל-CLOSED",
+    "test_close_wait_waits_for_app": "ב-CLOSE_WAIT מחכים שהתוכנית תסגור",
+    "test_simultaneous_close": "סגירה בו-זמנית עוברת דרך CLOSING",
+    "test_rst_closes_established": "RST סוגר חיבור פתוח",
+    "test_rst_during_handshake": "RST בזמן לחיצת יד סוגר",
+    "test_listen_ignores_rst": "שרת שמאזין ממשיך להאזין אחרי RST",
+    "test_unexpected_event_changes_nothing": "אירוע שלא מתאים למצב לא משנה כלום"
+  },
+  "hints": [
+    "התחילו מ-RST, שמתנהג אותו דבר כמעט בכל מצב: בדיקה אחת בראש הפונקציה. אחר כך `switch` על המצב, ובתוך כל `case` בודקים את האירועים שמתאימים לו.",
+    "עברו על שני הציורים בשיעור, ותרגמו כל חץ לשורה. למשל ב-`ESTABLISHED`: `EV_CLOSE` מוביל ל-`FIN_WAIT_1`, ו-`EV_RCV_FIN` ל-`CLOSE_WAIT`. אל תשכחו את `CLOSING`: מ-`FIN_WAIT_1` עם `EV_RCV_FIN`, ומשם `EV_RCV_ACK` ל-`TIME_WAIT`.",
+    "בסוף הפונקציה, אחרי ה-`switch`, `return s;`. כך כל אירוע שלא טופל משאיר את המצב כמו שהוא. ב-RST: `return s == LISTEN ? LISTEN : CLOSED;`."
+  ],
+  "kind": "code",
+  "language": "c",
+  "board": false
+}

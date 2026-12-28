@@ -1,0 +1,5 @@
+- **slow start:** כל ACK מוסיף 1, ובכל RTT מגיעים `cwnd` ACKs, ולכן החלון מוכפל. זה מאפשר לחיבור חדש להגיע מהר לקצב של הרשת.
+- **congestion avoidance:** `acked` סופר עד חלון שלם, ורק אז מוסיף 1. זה ה-"additive increase".
+- **duplicate ACKs מול timeout:** ACKs כפולים אומרים שחבילות עדיין עוברות, ולכן מספיק לחצות את החלון. timeout אומר שאולי שום דבר לא עובר, ולכן מתחילים מ-1.
+- **`max(..., 2)`:** חלון של פחות מ-2 חבילות היה מונע מ-fast retransmit לעבוד בכלל.
+- **AIMD:** additive increase, multiplicative decrease. הצירוף הזה גורם לכמה חיבורים על אותו קישור להתחלק בו בהוגנות.
